@@ -1,0 +1,22 @@
+{
+  "_note": "ILLUSTRATIVE sample tax reference for the prototype. Rates are configured demo values, NOT an authoritative CBIC schedule. Production must load the official, current rate notifications. Each record is versioned with an effective date range.",
+  "dataset_version": "SAMPLE-2026.1",
+  "rates": [
+    {"code": "4802", "code_type": "HSN", "description": "Uncoated paper for writing/printing (copier paper)", "gst_rate": "18", "effective_from": "2017-07-01"},
+    {"code": "4819", "code_type": "HSN", "description": "Cartons, boxes and cases of corrugated paper", "gst_rate": "18", "effective_from": "2017-07-01"},
+    {"code": "4820", "code_type": "HSN", "description": "Registers, files, binders and office stationery of paper", "gst_rate": "18", "effective_from": "2017-07-01"},
+    {"code": "9608", "code_type": "HSN", "description": "Pens, markers and similar writing instruments", "gst_rate": "18", "effective_from": "2017-07-01"},
+    {"code": "9401", "code_type": "HSN", "description": "Seats and chairs", "gst_rate": "18", "effective_from": "2017-07-01"},
+    {"code": "8471", "code_type": "HSN", "description": "Automatic data processing machines (computers, laptops)", "gst_rate": "18", "effective_from": "2017-07-01"},
+    {"code": "8528", "code_type": "HSN", "description": "Monitors and projectors", "gst_rate": "18", "effective_from": "2017-07-01"},
+    {"code": "8473", "code_type": "HSN", "description": "Parts and accessories of computers (docking stations)", "gst_rate": "18", "effective_from": "2017-07-01"},
+    {"code": "8443", "code_type": "HSN", "description": "Printing machinery; printers", "gst_rate": "18", "effective_from": "2017-07-01"},
+    {"code": "8413", "code_type": "HSN", "description": "Pumps for liquids and parts/kits thereof", "gst_rate": "18", "effective_from": "2017-07-01"},
+    {"code": "4016", "code_type": "HSN", "description": "Other articles of vulcanised rubber (seals, gaskets)", "gst_rate": "18", "effective_from": "2017-07-01"},
+    {"code": "9405", "code_type": "HSN", "description": "Luminaires and lighting fittings (LED panels)", "gst_rate": "18", "effective_from": "2017-07-01"},
+    {"code": "998533", "code_type": "SAC", "description": "Cleaning / housekeeping services", "gst_rate": "18", "effective_from": "2017-07-01"},
+    {"code": "996791", "code_type": "SAC", "description": "Cargo handling services", "gst_rate": "18", "effective_from": "2017-07-01"},
+    {"code": "996331", "code_type": "SAC", "description": "Outdoor catering / canteen services (illustrative)", "gst_rate": "5", "effective_from": "2017-07-01"},
+    {"code": "1006", "code_type": "HSN", "description": "Rice (illustrative, pre-packaged & labelled)", "gst_rate": "5", "effective_from": "2017-07-01"}
+  ]
+}

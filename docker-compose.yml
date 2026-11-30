@@ -1,0 +1,22 @@
+# docker compose up --build   →  http://localhost:8000
+# LLM keys (optional) are read from backend/.env if it exists; without them the offline parser is used.
+services:
+  ap-nexus:
+    build: .
+    image: ap-nexus:latest
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: backend/.env
+        required: false
+    environment:
+      # dev = demo conveniences (persona switcher, demo samples, demo reset). For anything exposed to
+      # other people use APN_ENVIRONMENT=prod and APN_REQUIRE_AUTH=true (see docs/deployment.md).
+      APN_ENVIRONMENT: ${APN_ENVIRONMENT:-dev}
+      APN_REQUIRE_AUTH: ${APN_REQUIRE_AUTH:-false}
+    volumes:
+      - apn-storage:/app/storage
+    restart: unless-stopped
+
+volumes:
+  apn-storage:

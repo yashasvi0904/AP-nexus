@@ -1,0 +1,21 @@
+# never ship secrets or local runtime state into the image
+**/.env
+**/.env.*
+!**/.env.example
+storage/
+**/*.db
+**/*.db-wal
+**/*.db-shm
+
+# build / tooling artefacts
+**/.venv/
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+**/node_modules/
+frontend/dist/
+.git/
+.vscode/
+.idea/
+**/.DS_Store
+**/Thumbs.db

@@ -1,0 +1,229 @@
+{
+  "_note": "Synthetic goods receipt notes (service entry sheets for services). Lines reference PO line numbers.",
+  "goods_receipts": [
+    {
+      "grn_number": "GRN-2026-0101",
+      "po_number": "PO-2026-0101",
+      "receipt_date": "2026-10-12",
+      "status": "received",
+      "received_by": "Stores - Bengaluru HQ",
+      "items": [
+        {
+          "po_line_no": 1,
+          "received_qty": "200",
+          "accepted_qty": "200"
+        },
+        {
+          "po_line_no": 2,
+          "received_qty": "50",
+          "accepted_qty": "50"
+        },
+        {
+          "po_line_no": 3,
+          "received_qty": "30",
+          "accepted_qty": "30"
+        }
+      ]
+    },
+    {
+      "grn_number": "GRN-2026-0102",
+      "po_number": "PO-2026-0102",
+      "receipt_date": "2026-10-28",
+      "status": "received",
+      "received_by": "Stores - Bengaluru HQ",
+      "items": [
+        {
+          "po_line_no": 1,
+          "received_qty": "10",
+          "accepted_qty": "10"
+        }
+      ]
+    },
+    {
+      "grn_number": "GRN-2026-0302",
+      "po_number": "PO-2026-0302",
+      "receipt_date": "2026-10-22",
+      "status": "received",
+      "received_by": "IT Asset Desk",
+      "items": [
+        {
+          "po_line_no": 1,
+          "received_qty": "5",
+          "accepted_qty": "5"
+        },
+        {
+          "po_line_no": 2,
+          "received_qty": "5",
+          "accepted_qty": "5"
+        },
+        {
+          "po_line_no": 3,
+          "received_qty": "5",
+          "accepted_qty": "5"
+        }
+      ]
+    },
+    {
+      "grn_number": "GRN-2026-0303-A",
+      "po_number": "PO-2026-0303",
+      "receipt_date": "2026-11-10",
+      "status": "partial",
+      "received_by": "IT Asset Desk",
+      "notes": "Partial delivery - 2 of 4 printers received; balance expected December.",
+      "items": [
+        {
+          "po_line_no": 1,
+          "received_qty": "2",
+          "accepted_qty": "2"
+        }
+      ]
+    },
+    {
+      "grn_number": "GRN-2026-0501-A",
+      "po_number": "PO-2026-0501",
+      "receipt_date": "2026-10-10",
+      "status": "partial",
+      "received_by": "Warehouse - Hoskote",
+      "items": [
+        {
+          "po_line_no": 1,
+          "received_qty": "4000",
+          "accepted_qty": "4000"
+        }
+      ]
+    },
+    {
+      "grn_number": "GRN-2026-0501-B",
+      "po_number": "PO-2026-0501",
+      "receipt_date": "2026-10-24",
+      "status": "partial",
+      "received_by": "Warehouse - Hoskote",
+      "items": [
+        {
+          "po_line_no": 1,
+          "received_qty": "3500",
+          "accepted_qty": "3500"
+        }
+      ]
+    },
+    {
+      "grn_number": "GRN-2026-0501-C",
+      "po_number": "PO-2026-0501",
+      "receipt_date": "2026-11-14",
+      "status": "received",
+      "received_by": "Warehouse - Hoskote",
+      "items": [
+        {
+          "po_line_no": 1,
+          "received_qty": "2500",
+          "accepted_qty": "2500"
+        }
+      ]
+    },
+    {
+      "grn_number": "GRN-2026-0455",
+      "po_number": "PO-2026-0455",
+      "receipt_date": "2026-08-12",
+      "status": "received",
+      "received_by": "Maintenance Stores",
+      "items": [
+        {
+          "po_line_no": 1,
+          "received_qty": "6",
+          "accepted_qty": "6"
+        }
+      ]
+    },
+    {
+      "grn_number": "GRN-2026-0601",
+      "po_number": "PO-2026-0601",
+      "receipt_date": "2026-11-12",
+      "status": "received",
+      "received_by": "Maintenance Stores",
+      "items": [
+        {
+          "po_line_no": 1,
+          "received_qty": "4",
+          "accepted_qty": "4"
+        },
+        {
+          "po_line_no": 2,
+          "received_qty": "20",
+          "accepted_qty": "20"
+        }
+      ]
+    },
+    {
+      "grn_number": "GRN-2026-0602",
+      "po_number": "PO-2026-0602",
+      "receipt_date": "2026-11-18",
+      "status": "received",
+      "received_by": "Maintenance Stores",
+      "items": [
+        {
+          "po_line_no": 1,
+          "received_qty": "2",
+          "accepted_qty": "2"
+        }
+      ]
+    },
+    {
+      "grn_number": "SES-2026-0701",
+      "po_number": "PO-2026-0701",
+      "receipt_date": "2026-11-02",
+      "status": "received",
+      "received_by": "Warehouse Ops Manager",
+      "notes": "Service entry sheet - October services confirmed.",
+      "items": [
+        {
+          "po_line_no": 1,
+          "received_qty": "1",
+          "accepted_qty": "1"
+        }
+      ]
+    },
+    {
+      "grn_number": "GRN-2026-0801",
+      "po_number": "PO-2026-0801",
+      "receipt_date": "2026-09-05",
+      "status": "received",
+      "received_by": "Facilities",
+      "items": [
+        {
+          "po_line_no": 1,
+          "received_qty": "60",
+          "accepted_qty": "60"
+        }
+      ]
+    },
+    {
+      "grn_number": "SES-2026-0901",
+      "po_number": "PO-2026-0901",
+      "receipt_date": "2026-11-26",
+      "status": "received",
+      "received_by": "Facilities",
+      "notes": "Service entry sheet - November housekeeping confirmed by Facilities.",
+      "items": [
+        {
+          "po_line_no": 1,
+          "received_qty": "1",
+          "accepted_qty": "1"
+        }
+      ]
+    },
+    {
+      "grn_number": "GRN-2026-0104",
+      "po_number": "PO-2026-0104",
+      "receipt_date": "2026-11-18",
+      "status": "received",
+      "received_by": "Stores - Bengaluru HQ",
+      "items": [
+        {
+          "po_line_no": 1,
+          "received_qty": "40",
+          "accepted_qty": "40"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,307 @@
+{
+  "_note": "Synthetic purchase orders. Amounts are taxable values (pre-GST) in INR, as strings for exact decimal parsing. place_of_supply is the buyer's delivery state (29 = Karnataka). 'scenario' documents which demo case each PO supports.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-2026-0101",
+      "vendor_code": "V001",
+      "po_date": "2026-10-05",
+      "status": "open",
+      "payment_terms": "Net 30",
+      "place_of_supply": "29",
+      "scenario": "Happy path (intra-state, CGST+SGST); also the original for the duplicate case",
+      "items": [
+        {
+          "line_no": 1,
+          "item_code": "SOS-A4-75",
+          "description": "A4 Copier Paper 75 GSM (500 sheets/ream)",
+          "hsn_sac": "4802",
+          "quantity": "200",
+          "uom": "REAM",
+          "unit_price": "245.00",
+          "gst_rate": "18"
+        },
+        {
+          "line_no": 2,
+          "item_code": "SOS-BF-10",
+          "description": "Box File, Foolscap (pack of 10)",
+          "hsn_sac": "4820",
+          "quantity": "50",
+          "uom": "PACK",
+          "unit_price": "320.00",
+          "gst_rate": "18"
+        },
+        {
+          "line_no": 3,
+          "item_code": "SOS-WBM-10",
+          "description": "Whiteboard Marker, assorted colours (box of 10)",
+          "hsn_sac": "9608",
+          "quantity": "30",
+          "uom": "BOX",
+          "unit_price": "210.00",
+          "gst_rate": "18"
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-0102",
+      "vendor_code": "V001",
+      "po_date": "2026-10-20",
+      "status": "open",
+      "payment_terms": "Net 30",
+      "place_of_supply": "29",
+      "scenario": "EC-7 GST mismatch: intra-state supply invoiced with IGST / wrong rate",
+      "items": [
+        {
+          "line_no": 1,
+          "item_code": "SOS-CH-ERG",
+          "description": "Ergonomic Office Chair, mesh back",
+          "hsn_sac": "9401",
+          "quantity": "10",
+          "uom": "NOS",
+          "unit_price": "8500.00",
+          "gst_rate": "18"
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-0302",
+      "vendor_code": "V002",
+      "po_date": "2026-10-08",
+      "status": "open",
+      "payment_terms": "Net 45",
+      "place_of_supply": "29",
+      "scenario": "EC-5 bundled invoice line ('IT Equipment Package') vs three PO lines; inter-state IGST",
+      "items": [
+        {
+          "line_no": 1,
+          "item_code": "DIT-LT-14I5",
+          "description": "Laptop 14in, Core i5, 16GB RAM, 512GB SSD",
+          "hsn_sac": "8471",
+          "quantity": "5",
+          "uom": "NOS",
+          "unit_price": "62000.00",
+          "gst_rate": "18"
+        },
+        {
+          "line_no": 2,
+          "item_code": "DIT-MN-27",
+          "description": "27in IPS Monitor",
+          "hsn_sac": "8528",
+          "quantity": "5",
+          "uom": "NOS",
+          "unit_price": "11500.00",
+          "gst_rate": "18"
+        },
+        {
+          "line_no": 3,
+          "item_code": "DIT-DK-USBC",
+          "description": "USB-C Docking Station",
+          "hsn_sac": "8473",
+          "quantity": "5",
+          "uom": "NOS",
+          "unit_price": "6500.00",
+          "gst_rate": "18"
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-0303",
+      "vendor_code": "V002",
+      "po_date": "2026-10-25",
+      "status": "open",
+      "payment_terms": "Net 45",
+      "place_of_supply": "29",
+      "scenario": "Partial delivery: 4 ordered, only 2 received so far",
+      "items": [
+        {
+          "line_no": 1,
+          "item_code": "DIT-PR-LJ",
+          "description": "Laser Printer, monochrome, duplex",
+          "hsn_sac": "8443",
+          "quantity": "4",
+          "uom": "NOS",
+          "unit_price": "24000.00",
+          "gst_rate": "18"
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-0501",
+      "vendor_code": "V004",
+      "po_date": "2026-09-28",
+      "status": "open",
+      "payment_terms": "Net 30",
+      "place_of_supply": "29",
+      "scenario": "EC-4 split billing: PO ₹1,00,000; invoices ₹40,000 + ₹35,000 + ₹40,000 = ₹1,15,000",
+      "items": [
+        {
+          "line_no": 1,
+          "item_code": "IPI-CC-5P",
+          "description": "Corrugated Carton 5-ply, 18x12x12 in",
+          "hsn_sac": "4819",
+          "quantity": "10000",
+          "uom": "NOS",
+          "unit_price": "10.00",
+          "gst_rate": "18"
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-0455",
+      "vendor_code": "V008",
+      "po_date": "2026-07-15",
+      "status": "closed",
+      "payment_terms": "Net 30",
+      "place_of_supply": "29",
+      "scenario": "Historical PO where the HPK-200 price variance was first approved (source of exception memory EXM seed #1)",
+      "items": [
+        {
+          "line_no": 1,
+          "item_code": "VEW-HPK-200",
+          "description": "HPK-200 Hydraulic Pump Service Kit",
+          "hsn_sac": "8413",
+          "quantity": "6",
+          "uom": "NOS",
+          "unit_price": "10000.00",
+          "gst_rate": "18"
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-0601",
+      "vendor_code": "V008",
+      "po_date": "2026-10-30",
+      "status": "open",
+      "payment_terms": "Net 30",
+      "place_of_supply": "29",
+      "scenario": "EC-6 recurring price variance: PO still at ₹10,000; contract amendment allows ₹10,500",
+      "items": [
+        {
+          "line_no": 1,
+          "item_code": "VEW-HPK-200",
+          "description": "HPK-200 Hydraulic Pump Service Kit",
+          "hsn_sac": "8413",
+          "quantity": "4",
+          "uom": "NOS",
+          "unit_price": "10000.00",
+          "gst_rate": "18"
+        },
+        {
+          "line_no": 2,
+          "item_code": "VEW-SEAL-50",
+          "description": "Hydraulic Seal Set, 50mm",
+          "hsn_sac": "4016",
+          "quantity": "20",
+          "uom": "SET",
+          "unit_price": "450.00",
+          "gst_rate": "18"
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-0602",
+      "vendor_code": "V008",
+      "po_date": "2026-11-06",
+      "status": "open",
+      "payment_terms": "Net 30",
+      "place_of_supply": "29",
+      "scenario": "EC-6b variance beyond memory scope: invoiced at Rs 10,800 vs approved ceiling Rs 10,500",
+      "items": [
+        {
+          "line_no": 1,
+          "item_code": "VEW-HPK-200",
+          "description": "HPK-200 Hydraulic Pump Service Kit",
+          "hsn_sac": "8413",
+          "quantity": "2",
+          "uom": "NOS",
+          "unit_price": "10000.00",
+          "gst_rate": "18"
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-0701",
+      "vendor_code": "V003",
+      "po_date": "2026-10-01",
+      "status": "open",
+      "payment_terms": "Net 30",
+      "place_of_supply": "29",
+      "scenario": "Services PO (intra-state) — service entry sheet acts as GRN",
+      "items": [
+        {
+          "line_no": 1,
+          "item_code": "KL-CH-OCT",
+          "description": "Warehouse loading/unloading services - October 2026",
+          "hsn_sac": "996791",
+          "quantity": "1",
+          "uom": "MONTH",
+          "unit_price": "45000.00",
+          "gst_rate": "18"
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-0801",
+      "vendor_code": "V006",
+      "po_date": "2026-08-20",
+      "status": "open",
+      "payment_terms": "Net 30",
+      "place_of_supply": "29",
+      "scenario": "Blocked vendor: invoice must be REJECTED even though PO/GRN match",
+      "items": [
+        {
+          "line_no": 1,
+          "item_code": "GEL-LED-40",
+          "description": "LED Panel Light 40W, 2x2 ft",
+          "hsn_sac": "9405",
+          "quantity": "60",
+          "uom": "NOS",
+          "unit_price": "1150.00",
+          "gst_rate": "18"
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-0901",
+      "vendor_code": "V005",
+      "po_date": "2026-11-01",
+      "status": "open",
+      "payment_terms": "Net 15",
+      "place_of_supply": "29",
+      "scenario": "Services PO (inter-state, IGST); single open PO for vendor → implied-PO case when the reference is missing",
+      "items": [
+        {
+          "line_no": 1,
+          "item_code": "NFS-HK-NOV",
+          "description": "Housekeeping services - November 2026 (Bengaluru HQ)",
+          "hsn_sac": "998533",
+          "quantity": "1",
+          "uom": "MONTH",
+          "unit_price": "120000.00",
+          "gst_rate": "18"
+        }
+      ]
+    },
+    {
+      "po_number": "PO-2026-0104",
+      "vendor_code": "V001",
+      "po_date": "2026-11-10",
+      "status": "open",
+      "payment_terms": "Net 30",
+      "place_of_supply": "29",
+      "scenario": "M1: HSN code not in the tax reference (medium-severity findings only)",
+      "items": [
+        {
+          "line_no": 1,
+          "item_code": "SOS-BR-6",
+          "description": "Desk Cleaning Brush Set (pack of 6)",
+          "hsn_sac": "9603",
+          "quantity": "40",
+          "uom": "NOS",
+          "unit_price": "180.00",
+          "gst_rate": "18"
+        }
+      ]
+    }
+  ]
+}

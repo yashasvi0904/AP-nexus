@@ -1,0 +1,9 @@
+{
+  "_note": "Fictional buyer company. All data in data/ is synthetic and for demonstration only.",
+  "legal_name": "Nexus Retail Pvt Ltd",
+  "gstin": "29AACCN5521L1Z8",
+  "state_code": "29",
+  "address": "No. 18, 4th Floor, Lakeview Business Park, Outer Ring Road, Bengaluru, Karnataka 560103",
+  "ap_email": "ap@nexusretail.example",
+  "fiscal_year_start_month": 4
+}

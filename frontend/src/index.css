@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens. Light and dark are each chosen explicitly (not an automatic flip).
+   Status colours are reserved for decision state and always ship with an icon + label. */
+:root {
+  color-scheme: light;
+  --canvas: #f4f6f9;
+  --surface: #ffffff;
+  --surface-2: #f6f8fb;
+  --surface-3: #eef1f5;
+  --line: #e2e6ec;
+  --line-strong: #cfd5de;
+  --ink: #16191f;
+  --ink-2: #4f5866;
+  --ink-3: #7c8594;
+  --accent: #1b64be;
+  --accent-ink: #1757ac;
+  --accent-soft: #e9f2fd;
+  --series-1: #257de0;
+
+  --good: #0aac23;
+  --good-ink: #006c10;
+  --good-soft: #e7f6ea;
+  --warn: #fbb315;
+  --warn-ink: #8a5300;
+  --warn-soft: #fff5dc;
+  --serious: #f18a59;
+  --serious-ink: #a2410f;
+  --serious-soft: #fdeee6;
+  --bad: #dc3c3d;
+  --bad-ink: #b02425;
+  --bad-soft: #fdecec;
+  --hold: #6a4ce2;
+  --hold-ink: #4b31b8;
+  --hold-soft: #efebfd;
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: #111214;
+  --surface: #191a1d;
+  --surface-2: #1f2024;
+  --surface-3: #26282c;
+  --line: #2d2f34;
+  --line-strong: #3b3e44;
+  --ink: #eceef1;
+  --ink-2: #a9afb9;
+  --ink-3: #7d8490;
+  --accent: #338ced;
+  --accent-ink: #6aabf1;
+  --accent-soft: #16263b;
+  --series-1: #338ced;
+
+  --good: #0aac23;
+  --good-ink: #4fd165;
+  --good-soft: #13281a;
+  --warn: #fbb315;
+  --warn-ink: #f6c552;
+  --warn-soft: #2e2511;
+  --serious: #f18a59;
+  --serious-ink: #f5a47e;
+  --serious-soft: #321e14;
+  --bad: #dc3c3d;
+  --bad-ink: #f07778;
+  --bad-soft: #341818;
+  --hold: #9887ef;
+  --hold-ink: #b4a8f5;
+  --hold-soft: #221d3a;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-series-1: var(--series-1);
+  --color-good: var(--good);
+  --color-good-ink: var(--good-ink);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-ink: var(--warn-ink);
+  --color-warn-soft: var(--warn-soft);
+  --color-serious: var(--serious);
+  --color-serious-ink: var(--serious-ink);
+  --color-serious-soft: var(--serious-soft);
+  --color-bad: var(--bad);
+  --color-bad-ink: var(--bad-ink);
+  --color-bad-soft: var(--bad-soft);
+  --color-hold: var(--hold);
+  --color-hold-ink: var(--hold-ink);
+  --color-hold-soft: var(--hold-soft);
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+}
+
+html, body, #root { height: 100%; }
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+.num { font-variant-numeric: tabular-nums; }
+
+/* thin scrollbars inside panels */
+.scroll-thin { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+
+@keyframes apn-pulse { 0%, 100% { opacity: 1 } 50% { opacity: .45 } }
+.animate-soft-pulse { animation: apn-pulse 1.4s ease-in-out infinite; }
+
+@keyframes apn-enter { from { opacity: 0; transform: translateY(3px) } to { opacity: 1; transform: none } }
+.animate-enter { animation: apn-enter .25s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-soft-pulse, .animate-enter, .animate-spin { animation: none !important; }
+}

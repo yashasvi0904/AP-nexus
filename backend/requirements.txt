@@ -1,0 +1,26 @@
+# --- Phase 1: API, database, ingestion ---
+fastapi==0.115.*
+uvicorn[standard]==0.32.*
+python-multipart==0.0.*
+pydantic==2.*
+pydantic-settings==2.*
+sqlalchemy==2.0.*
+alembic==1.14.*
+pymupdf==1.25.*
+pillow==11.*
+
+# --- Phase 2: document intelligence ---
+opencv-python-headless>=4.9      # quality metrics + preprocessing (tested with 5.1)
+rapidocr_onnxruntime==1.4.*     # PaddleOCR PP-OCR models on ONNX Runtime (no PaddlePaddle needed)
+numpy>=1.26
+
+# --- Orchestration ---
+langgraph==1.2.*                 # pipeline runs as LangGraph state graphs (app/workflow/graph.py)
+
+# --- Testing ---
+pytest==8.*
+httpx==0.28.*
+
+# --- LLM providers (optional; pipeline runs offline without keys) ---
+google-genai>=1.0
+openai>=1.40        # also used for Groq via its OpenAI-compatible endpoint

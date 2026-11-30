@@ -1,0 +1,96 @@
+{
+  "_note": "Seed of historical human resolutions. #1 is the reusable approval behind EC-6. #2 is expired and #3 is explicitly non-reusable: both exist to prove the guardrails refuse them. #1 is capped at 50 kits (exposure (10,500 - 10,000) x 50 = Rs 25,000, within the approver's limit).",
+  "records": [
+    {
+      "exception_type": "PRICE_VARIANCE",
+      "vendor_code": "V008",
+      "item_code": "VEW-HPK-200",
+      "item_description": "HPK-200 Hydraulic Pump Service Kit",
+      "hsn_sac": "8413",
+      "po_number": "PO-2026-0455",
+      "source_invoice_ref": "VEW/26-27/0188",
+      "currency": "INR",
+      "original_values": {
+        "po_unit_price": "10000.00",
+        "invoice_unit_price": "10500.00",
+        "variance_pct": "5.00"
+      },
+      "approved_values": {
+        "unit_price": "10500.00"
+      },
+      "resolution": "APPROVE",
+      "reason": "Contract amendment CA-2026-014 revised the HPK-200 unit price to Rs 10,500 effective 1 Aug 2026 (steel cost escalation clause). Procurement to update open POs.",
+      "contract_reference": "CA-2026-014",
+      "reviewer": "r.mehta",
+      "approved_at": "2026-08-20T11:42:00",
+      "valid_from": "2026-08-01",
+      "valid_to": "2027-03-31",
+      "reusable": true,
+      "scope": {
+        "max_unit_price": "10500.00",
+        "any_po_of_vendor": true
+      },
+      "max_quantity": "50"
+    },
+    {
+      "exception_type": "PRICE_VARIANCE",
+      "vendor_code": "V002",
+      "item_code": "DIT-MN-27",
+      "item_description": "27in IPS Monitor",
+      "hsn_sac": "8528",
+      "po_number": "PO-2026-0144",
+      "source_invoice_ref": "DITS/2026/0391",
+      "currency": "INR",
+      "original_values": {
+        "po_unit_price": "11500.00",
+        "invoice_unit_price": "11900.00",
+        "variance_pct": "3.48"
+      },
+      "approved_values": {
+        "unit_price": "11900.00"
+      },
+      "resolution": "APPROVE",
+      "reason": "Temporary panel-shortage surcharge agreed for Q1 FY2026-27 only.",
+      "contract_reference": "EMAIL-2026-04-03",
+      "reviewer": "a.iyer",
+      "approved_at": "2026-04-05T15:10:00",
+      "valid_from": "2026-04-01",
+      "valid_to": "2026-06-30",
+      "reusable": true,
+      "scope": {
+        "max_unit_price": "11900.00",
+        "any_po_of_vendor": true
+      }
+    },
+    {
+      "exception_type": "PRICE_VARIANCE",
+      "vendor_code": "V001",
+      "item_code": "SOS-A4-75",
+      "item_description": "A4 Copier Paper 75 GSM (500 sheets/ream)",
+      "hsn_sac": "4802",
+      "po_number": "PO-2026-0077",
+      "source_invoice_ref": "SOS/26-27/0904",
+      "currency": "INR",
+      "original_values": {
+        "po_unit_price": "245.00",
+        "invoice_unit_price": "262.00",
+        "variance_pct": "6.94"
+      },
+      "approved_values": {
+        "unit_price": "262.00"
+      },
+      "resolution": "APPROVE",
+      "reason": "One-time urgent same-day delivery premium. Not to be repeated.",
+      "contract_reference": null,
+      "reviewer": "r.mehta",
+      "approved_at": "2026-09-09T10:05:00",
+      "valid_from": "2026-09-09",
+      "valid_to": "2026-09-09",
+      "reusable": false,
+      "scope": {
+        "max_unit_price": "262.00",
+        "po_number_only": "PO-2026-0077"
+      }
+    }
+  ]
+}

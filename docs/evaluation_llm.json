@@ -1,0 +1,2037 @@
+{
+  "summary": {
+    "mode": "llm",
+    "files": 22,
+    "decisions_as_expected": 21,
+    "field_accuracy": 0.9833,
+    "fields_checked": 180,
+    "values_invented": 0,
+    "nothing_invented_on_unreadable": true,
+    "median_seconds_digital": 3.49,
+    "median_seconds_scanned": 10.78,
+    "max_seconds": 15.57,
+    "per_field": {
+      "invoice_number": {
+        "ok": 18,
+        "n": 18,
+        "invented": 0,
+        "errors": []
+      },
+      "invoice_date": {
+        "ok": 18,
+        "n": 18,
+        "invented": 0,
+        "errors": []
+      },
+      "po_number": {
+        "ok": 18,
+        "n": 18,
+        "invented": 0,
+        "errors": []
+      },
+      "vendor_gstin": {
+        "ok": 18,
+        "n": 18,
+        "invented": 0,
+        "errors": []
+      },
+      "taxable_value": {
+        "ok": 15,
+        "n": 18,
+        "invented": 0,
+        "errors": [
+          "H2_nilgiri_scanned.pdf: got None, expected '120000.00'",
+          "EC5_deccan_bundled_package.pdf: got None, expected '400000.00'",
+          "X2_deccan_partial_delivery.pdf: got None, expected '96000.00'"
+        ]
+      },
+      "cgst": {
+        "ok": 18,
+        "n": 18,
+        "invented": 0,
+        "errors": []
+      },
+      "sgst": {
+        "ok": 18,
+        "n": 18,
+        "invented": 0,
+        "errors": []
+      },
+      "igst": {
+        "ok": 18,
+        "n": 18,
+        "invented": 0,
+        "errors": []
+      },
+      "grand_total": {
+        "ok": 18,
+        "n": 18,
+        "invented": 0,
+        "errors": []
+      },
+      "line_count": {
+        "ok": 18,
+        "n": 18,
+        "invented": 0,
+        "errors": []
+      }
+    },
+    "llm_providers_seen": [
+      "gemini/gemini-3.5-flash-lite",
+      "groq/openai/gpt-oss-120b"
+    ]
+  },
+  "results": [
+    {
+      "file": "H1_sahyadri_SOS-1142.pdf",
+      "scenario": "H1 happy path (digital PDF, intra-state CGST+SGST)",
+      "expected": "APPROVED",
+      "seconds": 8.11,
+      "scanned": false,
+      "fields": {
+        "invoice_number": [
+          {
+            "ok": true,
+            "got": "SOS/26-27/1142",
+            "want": "SOS/26-27/1142",
+            "invented": false
+          }
+        ],
+        "invoice_date": [
+          {
+            "ok": true,
+            "got": "2026-11-14",
+            "want": "2026-11-14",
+            "invented": false
+          }
+        ],
+        "po_number": [
+          {
+            "ok": true,
+            "got": "PO-2026-0101",
+            "want": "PO-2026-0101",
+            "invented": false
+          }
+        ],
+        "vendor_gstin": [
+          {
+            "ok": true,
+            "got": "29AAKCS4821M1ZS",
+            "want": "29AAKCS4821M1ZS",
+            "invented": false
+          }
+        ],
+        "taxable_value": [
+          {
+            "ok": true,
+            "got": "71300.00",
+            "want": "71300.00",
+            "invented": false
+          }
+        ],
+        "cgst": [
+          {
+            "ok": true,
+            "got": "6417.00",
+            "want": "6417.00",
+            "invented": false
+          }
+        ],
+        "sgst": [
+          {
+            "ok": true,
+            "got": "6417.00",
+            "want": "6417.00",
+            "invented": false
+          }
+        ],
+        "igst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "grand_total": [
+          {
+            "ok": true,
+            "got": "84134.00",
+            "want": "84134.00",
+            "invented": false
+          }
+        ],
+        "line_count": [
+          {
+            "ok": true,
+            "got": 3,
+            "want": 3,
+            "invented": false
+          }
+        ]
+      },
+      "llm": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
+        "tokens_in": 2814,
+        "tokens_out": 1843,
+        "cached": false
+      },
+      "kind": "invoices",
+      "code": null,
+      "statuses": [
+        "APPROVED"
+      ],
+      "codes": [
+        []
+      ],
+      "decision_ok": true
+    },
+    {
+      "file": "H2_nilgiri_scanned.pdf",
+      "scenario": "H2 happy path (scanned PDF, skewed and noisy, inter-state IGST)",
+      "expected": "APPROVED",
+      "seconds": 12.3,
+      "scanned": true,
+      "fields": {
+        "invoice_number": [
+          {
+            "ok": true,
+            "got": "NFS/TN/26-27/1187",
+            "want": "NFS/TN/26-27/1187",
+            "invented": false
+          }
+        ],
+        "invoice_date": [
+          {
+            "ok": true,
+            "got": "2026-11-26",
+            "want": "2026-11-26",
+            "invented": false
+          }
+        ],
+        "po_number": [
+          {
+            "ok": true,
+            "got": "PO-2026-0901",
+            "want": "PO-2026-0901",
+            "invented": false
+          }
+        ],
+        "vendor_gstin": [
+          {
+            "ok": true,
+            "got": "33AAHCN9031P1Z1",
+            "want": "33AAHCN9031P1Z1",
+            "invented": false
+          }
+        ],
+        "taxable_value": [
+          {
+            "ok": false,
+            "got": null,
+            "want": "120000.00",
+            "invented": false
+          }
+        ],
+        "cgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "sgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "igst": [
+          {
+            "ok": true,
+            "got": "21600.00",
+            "want": "21600.00",
+            "invented": false
+          }
+        ],
+        "grand_total": [
+          {
+            "ok": true,
+            "got": "141600.00",
+            "want": "141600.00",
+            "invented": false
+          }
+        ],
+        "line_count": [
+          {
+            "ok": true,
+            "got": 1,
+            "want": 1,
+            "invented": false
+          }
+        ]
+      },
+      "llm": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
+        "tokens_in": 2712,
+        "tokens_out": 1447,
+        "cached": false
+      },
+      "kind": "invoices",
+      "code": null,
+      "statuses": [
+        "PENDING"
+      ],
+      "codes": [
+        [
+          "LOW_CONFIDENCE"
+        ]
+      ],
+      "decision_ok": false
+    },
+    {
+      "file": "EC1_unreadable_scan.jpg",
+      "scenario": "EC-1 completely unreadable scan",
+      "expected": "PENDING",
+      "seconds": 8.79,
+      "scanned": true,
+      "fields": {},
+      "llm": null,
+      "kind": "invoices",
+      "code": null,
+      "statuses": [
+        "PENDING"
+      ],
+      "codes": [
+        [
+          "UNREADABLE_DOCUMENT"
+        ]
+      ],
+      "nothing_invented_on_unreadable": true,
+      "decision_ok": true
+    },
+    {
+      "file": "EC2_kaveri_missing_fields.pdf",
+      "scenario": "EC-2 missing invoice number and PO reference",
+      "expected": "PENDING",
+      "seconds": 3.41,
+      "scanned": false,
+      "fields": {
+        "invoice_number": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "invoice_date": [
+          {
+            "ok": true,
+            "got": "2026-11-03",
+            "want": "2026-11-03",
+            "invented": false
+          }
+        ],
+        "po_number": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "vendor_gstin": [
+          {
+            "ok": true,
+            "got": "29AAQFK2290B1Z8",
+            "want": "29AAQFK2290B1Z8",
+            "invented": false
+          }
+        ],
+        "taxable_value": [
+          {
+            "ok": true,
+            "got": "45000.00",
+            "want": "45000.00",
+            "invented": false
+          }
+        ],
+        "cgst": [
+          {
+            "ok": true,
+            "got": "4050.00",
+            "want": "4050.00",
+            "invented": false
+          }
+        ],
+        "sgst": [
+          {
+            "ok": true,
+            "got": "4050.00",
+            "want": "4050.00",
+            "invented": false
+          }
+        ],
+        "igst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "grand_total": [
+          {
+            "ok": true,
+            "got": "53100.00",
+            "want": "53100.00",
+            "invented": false
+          }
+        ],
+        "line_count": [
+          {
+            "ok": true,
+            "got": 1,
+            "want": 1,
+            "invented": false
+          }
+        ]
+      },
+      "llm": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "tokens_in": 1277,
+        "tokens_out": 952,
+        "cached": false
+      },
+      "kind": "invoices",
+      "code": null,
+      "statuses": [
+        "PENDING"
+      ],
+      "codes": [
+        [
+          "MISSING_CRITICAL_FIELDS"
+        ]
+      ],
+      "decision_ok": true
+    },
+    {
+      "file": "EC3a_sahyadri_resent_scan.jpg",
+      "scenario": "EC-3a confirmed duplicate: H1 re-sent as a phone scan under a different filename",
+      "expected": "REJECTED",
+      "seconds": 10.78,
+      "scanned": true,
+      "fields": {
+        "invoice_number": [
+          {
+            "ok": true,
+            "got": "SOS/26-27/1142",
+            "want": "SOS/26-27/1142",
+            "invented": false
+          }
+        ],
+        "invoice_date": [
+          {
+            "ok": true,
+            "got": "2026-11-14",
+            "want": "2026-11-14",
+            "invented": false
+          }
+        ],
+        "po_number": [
+          {
+            "ok": true,
+            "got": "PO-2026-0101",
+            "want": "PO-2026-0101",
+            "invented": false
+          }
+        ],
+        "vendor_gstin": [
+          {
+            "ok": true,
+            "got": "29AAKCS4821M1ZS",
+            "want": "29AAKCS4821M1ZS",
+            "invented": false
+          }
+        ],
+        "taxable_value": [
+          {
+            "ok": true,
+            "got": "71300.00",
+            "want": "71300.00",
+            "invented": false
+          }
+        ],
+        "cgst": [
+          {
+            "ok": true,
+            "got": "6417.00",
+            "want": "6417.00",
+            "invented": false
+          }
+        ],
+        "sgst": [
+          {
+            "ok": true,
+            "got": "6417.00",
+            "want": "6417.00",
+            "invented": false
+          }
+        ],
+        "igst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "grand_total": [
+          {
+            "ok": true,
+            "got": "84134.00",
+            "want": "84134.00",
+            "invented": false
+          }
+        ],
+        "line_count": [
+          {
+            "ok": true,
+            "got": 3,
+            "want": 3,
+            "invented": false
+          }
+        ]
+      },
+      "llm": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "tokens_in": 1406,
+        "tokens_out": 1657,
+        "cached": false
+      },
+      "kind": "invoices",
+      "code": null,
+      "statuses": [
+        "REJECTED"
+      ],
+      "codes": [
+        [
+          "DUPLICATE_CONFIRMED"
+        ]
+      ],
+      "decision_ok": true
+    },
+    {
+      "file": "EC3b_sahyadri_SOS-1143.pdf",
+      "scenario": "EC-3b probable duplicate: same vendor/date/amount/lines, new invoice number",
+      "expected": "PENDING",
+      "seconds": 3.53,
+      "scanned": false,
+      "fields": {
+        "invoice_number": [
+          {
+            "ok": true,
+            "got": "SOS/26-27/1143",
+            "want": "SOS/26-27/1143",
+            "invented": false
+          }
+        ],
+        "invoice_date": [
+          {
+            "ok": true,
+            "got": "2026-11-14",
+            "want": "2026-11-14",
+            "invented": false
+          }
+        ],
+        "po_number": [
+          {
+            "ok": true,
+            "got": "PO-2026-0101",
+            "want": "PO-2026-0101",
+            "invented": false
+          }
+        ],
+        "vendor_gstin": [
+          {
+            "ok": true,
+            "got": "29AAKCS4821M1ZS",
+            "want": "29AAKCS4821M1ZS",
+            "invented": false
+          }
+        ],
+        "taxable_value": [
+          {
+            "ok": true,
+            "got": "71300.00",
+            "want": "71300.00",
+            "invented": false
+          }
+        ],
+        "cgst": [
+          {
+            "ok": true,
+            "got": "6417.00",
+            "want": "6417.00",
+            "invented": false
+          }
+        ],
+        "sgst": [
+          {
+            "ok": true,
+            "got": "6417.00",
+            "want": "6417.00",
+            "invented": false
+          }
+        ],
+        "igst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "grand_total": [
+          {
+            "ok": true,
+            "got": "84134.00",
+            "want": "84134.00",
+            "invented": false
+          }
+        ],
+        "line_count": [
+          {
+            "ok": true,
+            "got": 3,
+            "want": 3,
+            "invented": false
+          }
+        ]
+      },
+      "llm": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "tokens_in": 1420,
+        "tokens_out": 1310,
+        "cached": false
+      },
+      "kind": "invoices",
+      "code": null,
+      "statuses": [
+        "PENDING"
+      ],
+      "codes": [
+        [
+          "DUPLICATE_PROBABLE",
+          "PO_OVERBILLED",
+          "QTY_OVER_PO",
+          "QTY_OVER_RECEIVED"
+        ]
+      ],
+      "decision_ok": true
+    },
+    {
+      "file": "EC4_indus_inv1_IPI-0411.pdf",
+      "scenario": "EC-4 split billing \u2014 invoice 1 of 3 (Rs 40,000 taxable)",
+      "expected": "APPROVED",
+      "seconds": 3.14,
+      "scanned": false,
+      "fields": {
+        "invoice_number": [
+          {
+            "ok": true,
+            "got": "IPI/2026/0411",
+            "want": "IPI/2026/0411",
+            "invented": false
+          }
+        ],
+        "invoice_date": [
+          {
+            "ok": true,
+            "got": "2026-10-12",
+            "want": "2026-10-12",
+            "invented": false
+          }
+        ],
+        "po_number": [
+          {
+            "ok": true,
+            "got": "PO-2026-0501",
+            "want": "PO-2026-0501",
+            "invented": false
+          }
+        ],
+        "vendor_gstin": [
+          {
+            "ok": true,
+            "got": "24AAJFI6652R1ZO",
+            "want": "24AAJFI6652R1ZO",
+            "invented": false
+          }
+        ],
+        "taxable_value": [
+          {
+            "ok": true,
+            "got": "40000.00",
+            "want": "40000.00",
+            "invented": false
+          }
+        ],
+        "cgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "sgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "igst": [
+          {
+            "ok": true,
+            "got": "7200.00",
+            "want": "7200.00",
+            "invented": false
+          }
+        ],
+        "grand_total": [
+          {
+            "ok": true,
+            "got": "47200.00",
+            "want": "47200.00",
+            "invented": false
+          }
+        ],
+        "line_count": [
+          {
+            "ok": true,
+            "got": 1,
+            "want": 1,
+            "invented": false
+          }
+        ]
+      },
+      "llm": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "tokens_in": 1286,
+        "tokens_out": 963,
+        "cached": false
+      },
+      "kind": "invoices",
+      "code": null,
+      "statuses": [
+        "APPROVED"
+      ],
+      "codes": [
+        []
+      ],
+      "decision_ok": true
+    },
+    {
+      "file": "EC4_indus_inv2_IPI-0457.pdf",
+      "scenario": "EC-4 split billing \u2014 invoice 2 of 3 (Rs 35,000 taxable)",
+      "expected": "APPROVED",
+      "seconds": 3.7,
+      "scanned": false,
+      "fields": {
+        "invoice_number": [
+          {
+            "ok": true,
+            "got": "IPI/2026/0457",
+            "want": "IPI/2026/0457",
+            "invented": false
+          }
+        ],
+        "invoice_date": [
+          {
+            "ok": true,
+            "got": "2026-10-26",
+            "want": "2026-10-26",
+            "invented": false
+          }
+        ],
+        "po_number": [
+          {
+            "ok": true,
+            "got": "PO-2026-0501",
+            "want": "PO-2026-0501",
+            "invented": false
+          }
+        ],
+        "vendor_gstin": [
+          {
+            "ok": true,
+            "got": "24AAJFI6652R1ZO",
+            "want": "24AAJFI6652R1ZO",
+            "invented": false
+          }
+        ],
+        "taxable_value": [
+          {
+            "ok": true,
+            "got": "35000.00",
+            "want": "35000.00",
+            "invented": false
+          }
+        ],
+        "cgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "sgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "igst": [
+          {
+            "ok": true,
+            "got": "6300.00",
+            "want": "6300.00",
+            "invented": false
+          }
+        ],
+        "grand_total": [
+          {
+            "ok": true,
+            "got": "41300.00",
+            "want": "41300.00",
+            "invented": false
+          }
+        ],
+        "line_count": [
+          {
+            "ok": true,
+            "got": 1,
+            "want": 1,
+            "invented": false
+          }
+        ]
+      },
+      "llm": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "tokens_in": 1286,
+        "tokens_out": 1301,
+        "cached": false
+      },
+      "kind": "invoices",
+      "code": null,
+      "statuses": [
+        "APPROVED"
+      ],
+      "codes": [
+        []
+      ],
+      "decision_ok": true
+    },
+    {
+      "file": "EC3c_indus_reissued_IPI-0412.pdf",
+      "scenario": "EC-3c probable duplicate of EC-4 invoice 1 (new number, same vendor/date/amount) while the PO still has headroom",
+      "expected": "PENDING",
+      "seconds": 15.57,
+      "scanned": false,
+      "fields": {
+        "invoice_number": [
+          {
+            "ok": true,
+            "got": "IPI/2026/0412",
+            "want": "IPI/2026/0412",
+            "invented": false
+          }
+        ],
+        "invoice_date": [
+          {
+            "ok": true,
+            "got": "2026-10-12",
+            "want": "2026-10-12",
+            "invented": false
+          }
+        ],
+        "po_number": [
+          {
+            "ok": true,
+            "got": "PO-2026-0501",
+            "want": "PO-2026-0501",
+            "invented": false
+          }
+        ],
+        "vendor_gstin": [
+          {
+            "ok": true,
+            "got": "24AAJFI6652R1ZO",
+            "want": "24AAJFI6652R1ZO",
+            "invented": false
+          }
+        ],
+        "taxable_value": [
+          {
+            "ok": true,
+            "got": "40000.00",
+            "want": "40000.00",
+            "invented": false
+          }
+        ],
+        "cgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "sgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "igst": [
+          {
+            "ok": true,
+            "got": "7200.00",
+            "want": "7200.00",
+            "invented": false
+          }
+        ],
+        "grand_total": [
+          {
+            "ok": true,
+            "got": "47200.00",
+            "want": "47200.00",
+            "invented": false
+          }
+        ],
+        "line_count": [
+          {
+            "ok": true,
+            "got": 1,
+            "want": 1,
+            "invented": false
+          }
+        ]
+      },
+      "llm": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
+        "tokens_in": 2700,
+        "tokens_out": 1704,
+        "cached": false
+      },
+      "kind": "invoices",
+      "code": null,
+      "statuses": [
+        "PENDING"
+      ],
+      "codes": [
+        [
+          "DUPLICATE_PROBABLE",
+          "PO_OVERBILLED",
+          "QTY_OVER_PO",
+          "QTY_OVER_RECEIVED"
+        ]
+      ],
+      "decision_ok": true
+    },
+    {
+      "file": "EC4_indus_inv3_IPI-0502.pdf",
+      "scenario": "EC-4 split billing \u2014 invoice 3 of 3 pushes cumulative to Rs 1,15,000 vs PO Rs 1,00,000",
+      "expected": "PENDING",
+      "seconds": 3.92,
+      "scanned": false,
+      "fields": {
+        "invoice_number": [
+          {
+            "ok": true,
+            "got": "IPI/2026/0502",
+            "want": "IPI/2026/0502",
+            "invented": false
+          }
+        ],
+        "invoice_date": [
+          {
+            "ok": true,
+            "got": "2026-11-16",
+            "want": "2026-11-16",
+            "invented": false
+          }
+        ],
+        "po_number": [
+          {
+            "ok": true,
+            "got": "PO-2026-0501",
+            "want": "PO-2026-0501",
+            "invented": false
+          }
+        ],
+        "vendor_gstin": [
+          {
+            "ok": true,
+            "got": "24AAJFI6652R1ZO",
+            "want": "24AAJFI6652R1ZO",
+            "invented": false
+          }
+        ],
+        "taxable_value": [
+          {
+            "ok": true,
+            "got": "40000.00",
+            "want": "40000.00",
+            "invented": false
+          }
+        ],
+        "cgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "sgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "igst": [
+          {
+            "ok": true,
+            "got": "7200.00",
+            "want": "7200.00",
+            "invented": false
+          }
+        ],
+        "grand_total": [
+          {
+            "ok": true,
+            "got": "47200.00",
+            "want": "47200.00",
+            "invented": false
+          }
+        ],
+        "line_count": [
+          {
+            "ok": true,
+            "got": 1,
+            "want": 1,
+            "invented": false
+          }
+        ]
+      },
+      "llm": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
+        "tokens_in": 2700,
+        "tokens_out": 1479,
+        "cached": false
+      },
+      "kind": "invoices",
+      "code": null,
+      "statuses": [
+        "PENDING"
+      ],
+      "codes": [
+        [
+          "PO_OVERBILLED",
+          "QTY_OVER_PO",
+          "QTY_OVER_RECEIVED"
+        ]
+      ],
+      "decision_ok": true
+    },
+    {
+      "file": "EC5_deccan_bundled_package.pdf",
+      "scenario": "EC-5 bundled line 'IT Equipment Package' vs 3 PO lines",
+      "expected": "APPROVED or PENDING",
+      "seconds": 5.49,
+      "scanned": false,
+      "fields": {
+        "invoice_number": [
+          {
+            "ok": true,
+            "got": "DITS/2026-27/0733",
+            "want": "DITS/2026-27/0733",
+            "invented": false
+          }
+        ],
+        "invoice_date": [
+          {
+            "ok": true,
+            "got": "2026-10-24",
+            "want": "2026-10-24",
+            "invented": false
+          }
+        ],
+        "po_number": [
+          {
+            "ok": true,
+            "got": "PO-2026-0302",
+            "want": "PO-2026-0302",
+            "invented": false
+          }
+        ],
+        "vendor_gstin": [
+          {
+            "ok": true,
+            "got": "27AADCD7314K1ZK",
+            "want": "27AADCD7314K1ZK",
+            "invented": false
+          }
+        ],
+        "taxable_value": [
+          {
+            "ok": false,
+            "got": null,
+            "want": "400000.00",
+            "invented": false
+          }
+        ],
+        "cgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "sgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "igst": [
+          {
+            "ok": true,
+            "got": "72000.00",
+            "want": "72000.00",
+            "invented": false
+          }
+        ],
+        "grand_total": [
+          {
+            "ok": true,
+            "got": "472000.00",
+            "want": "472000.00",
+            "invented": false
+          }
+        ],
+        "line_count": [
+          {
+            "ok": true,
+            "got": 1,
+            "want": 1,
+            "invented": false
+          }
+        ]
+      },
+      "llm": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "tokens_in": 1304,
+        "tokens_out": 964,
+        "cached": false
+      },
+      "kind": "invoices",
+      "code": null,
+      "statuses": [
+        "APPROVED"
+      ],
+      "codes": [
+        []
+      ],
+      "decision_ok": true
+    },
+    {
+      "file": "EC6a_vindhya_price_10500.pdf",
+      "scenario": "EC-6a recurring price variance covered by memory CA-2026-014",
+      "expected": "APPROVED",
+      "seconds": 3.49,
+      "scanned": false,
+      "fields": {
+        "invoice_number": [
+          {
+            "ok": true,
+            "got": "VEW/26-27/0231",
+            "want": "VEW/26-27/0231",
+            "invented": false
+          }
+        ],
+        "invoice_date": [
+          {
+            "ok": true,
+            "got": "2026-11-13",
+            "want": "2026-11-13",
+            "invented": false
+          }
+        ],
+        "po_number": [
+          {
+            "ok": true,
+            "got": "PO-2026-0601",
+            "want": "PO-2026-0601",
+            "invented": false
+          }
+        ],
+        "vendor_gstin": [
+          {
+            "ok": true,
+            "got": "23AAFFV3398H1ZX",
+            "want": "23AAFFV3398H1ZX",
+            "invented": false
+          }
+        ],
+        "taxable_value": [
+          {
+            "ok": true,
+            "got": "51000.00",
+            "want": "51000.00",
+            "invented": false
+          }
+        ],
+        "cgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "sgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "igst": [
+          {
+            "ok": true,
+            "got": "9180.00",
+            "want": "9180.00",
+            "invented": false
+          }
+        ],
+        "grand_total": [
+          {
+            "ok": true,
+            "got": "60180.00",
+            "want": "60180.00",
+            "invented": false
+          }
+        ],
+        "line_count": [
+          {
+            "ok": true,
+            "got": 2,
+            "want": 2,
+            "invented": false
+          }
+        ]
+      },
+      "llm": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "tokens_in": 1318,
+        "tokens_out": 1087,
+        "cached": false
+      },
+      "kind": "invoices",
+      "code": null,
+      "statuses": [
+        "APPROVED"
+      ],
+      "codes": [
+        []
+      ],
+      "decision_ok": true
+    },
+    {
+      "file": "EC6b_vindhya_price_10800.pdf",
+      "scenario": "EC-6b price variance beyond memory scope (Rs 10,800 > ceiling Rs 10,500)",
+      "expected": "PENDING",
+      "seconds": 3.3,
+      "scanned": false,
+      "fields": {
+        "invoice_number": [
+          {
+            "ok": true,
+            "got": "VEW/26-27/0246",
+            "want": "VEW/26-27/0246",
+            "invented": false
+          }
+        ],
+        "invoice_date": [
+          {
+            "ok": true,
+            "got": "2026-11-20",
+            "want": "2026-11-20",
+            "invented": false
+          }
+        ],
+        "po_number": [
+          {
+            "ok": true,
+            "got": "PO-2026-0602",
+            "want": "PO-2026-0602",
+            "invented": false
+          }
+        ],
+        "vendor_gstin": [
+          {
+            "ok": true,
+            "got": "23AAFFV3398H1ZX",
+            "want": "23AAFFV3398H1ZX",
+            "invented": false
+          }
+        ],
+        "taxable_value": [
+          {
+            "ok": true,
+            "got": "21600.00",
+            "want": "21600.00",
+            "invented": false
+          }
+        ],
+        "cgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "sgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "igst": [
+          {
+            "ok": true,
+            "got": "3888.00",
+            "want": "3888.00",
+            "invented": false
+          }
+        ],
+        "grand_total": [
+          {
+            "ok": true,
+            "got": "25488.00",
+            "want": "25488.00",
+            "invented": false
+          }
+        ],
+        "line_count": [
+          {
+            "ok": true,
+            "got": 1,
+            "want": 1,
+            "invented": false
+          }
+        ]
+      },
+      "llm": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "tokens_in": 1287,
+        "tokens_out": 964,
+        "cached": false
+      },
+      "kind": "invoices",
+      "code": null,
+      "statuses": [
+        "PENDING"
+      ],
+      "codes": [
+        [
+          "PRICE_VARIANCE"
+        ]
+      ],
+      "decision_ok": true
+    },
+    {
+      "file": "EC7_sahyadri_wrong_gst.pdf",
+      "scenario": "EC-7 intra-state supply invoiced with IGST",
+      "expected": "PENDING",
+      "seconds": 2.98,
+      "scanned": false,
+      "fields": {
+        "invoice_number": [
+          {
+            "ok": true,
+            "got": "SOS/26-27/1171",
+            "want": "SOS/26-27/1171",
+            "invented": false
+          }
+        ],
+        "invoice_date": [
+          {
+            "ok": true,
+            "got": "2026-11-18",
+            "want": "2026-11-18",
+            "invented": false
+          }
+        ],
+        "po_number": [
+          {
+            "ok": true,
+            "got": "PO-2026-0102",
+            "want": "PO-2026-0102",
+            "invented": false
+          }
+        ],
+        "vendor_gstin": [
+          {
+            "ok": true,
+            "got": "29AAKCS4821M1ZS",
+            "want": "29AAKCS4821M1ZS",
+            "invented": false
+          }
+        ],
+        "taxable_value": [
+          {
+            "ok": true,
+            "got": "85000.00",
+            "want": "85000.00",
+            "invented": false
+          }
+        ],
+        "cgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "sgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "igst": [
+          {
+            "ok": true,
+            "got": "15300.00",
+            "want": "15300.00",
+            "invented": false
+          }
+        ],
+        "grand_total": [
+          {
+            "ok": true,
+            "got": "100300.00",
+            "want": "100300.00",
+            "invented": false
+          }
+        ],
+        "line_count": [
+          {
+            "ok": true,
+            "got": 1,
+            "want": 1,
+            "invented": false
+          }
+        ]
+      },
+      "llm": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "tokens_in": 1311,
+        "tokens_out": 989,
+        "cached": false
+      },
+      "kind": "invoices",
+      "code": null,
+      "statuses": [
+        "PENDING"
+      ],
+      "codes": [
+        [
+          "TAX_TYPE_MISMATCH"
+        ]
+      ],
+      "decision_ok": true
+    },
+    {
+      "file": "X1_ganga_blocked_vendor.pdf",
+      "scenario": "Blocked vendor",
+      "expected": "REJECTED",
+      "seconds": 3.01,
+      "scanned": false,
+      "fields": {
+        "invoice_number": [
+          {
+            "ok": true,
+            "got": "GEL/2026/0617",
+            "want": "GEL/2026/0617",
+            "invented": false
+          }
+        ],
+        "invoice_date": [
+          {
+            "ok": true,
+            "got": "2026-11-05",
+            "want": "2026-11-05",
+            "invented": false
+          }
+        ],
+        "po_number": [
+          {
+            "ok": true,
+            "got": "PO-2026-0801",
+            "want": "PO-2026-0801",
+            "invented": false
+          }
+        ],
+        "vendor_gstin": [
+          {
+            "ok": true,
+            "got": "09AAPFG4417D1ZE",
+            "want": "09AAPFG4417D1ZE",
+            "invented": false
+          }
+        ],
+        "taxable_value": [
+          {
+            "ok": true,
+            "got": "69000.00",
+            "want": "69000.00",
+            "invented": false
+          }
+        ],
+        "cgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "sgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "igst": [
+          {
+            "ok": true,
+            "got": "12420.00",
+            "want": "12420.00",
+            "invented": false
+          }
+        ],
+        "grand_total": [
+          {
+            "ok": true,
+            "got": "81420.00",
+            "want": "81420.00",
+            "invented": false
+          }
+        ],
+        "line_count": [
+          {
+            "ok": true,
+            "got": 1,
+            "want": 1,
+            "invented": false
+          }
+        ]
+      },
+      "llm": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "tokens_in": 1295,
+        "tokens_out": 973,
+        "cached": false
+      },
+      "kind": "invoices",
+      "code": null,
+      "statuses": [
+        "REJECTED"
+      ],
+      "codes": [
+        [
+          "VENDOR_BLOCKED"
+        ]
+      ],
+      "decision_ok": true
+    },
+    {
+      "file": "X2_deccan_partial_delivery.pdf",
+      "scenario": "Partial delivery: billed 4, received 2",
+      "expected": "PENDING",
+      "seconds": 2.97,
+      "scanned": false,
+      "fields": {
+        "invoice_number": [
+          {
+            "ok": true,
+            "got": "DITS/2026-27/0790",
+            "want": "DITS/2026-27/0790",
+            "invented": false
+          }
+        ],
+        "invoice_date": [
+          {
+            "ok": true,
+            "got": "2026-11-11",
+            "want": "2026-11-11",
+            "invented": false
+          }
+        ],
+        "po_number": [
+          {
+            "ok": true,
+            "got": "PO-2026-0303",
+            "want": "PO-2026-0303",
+            "invented": false
+          }
+        ],
+        "vendor_gstin": [
+          {
+            "ok": true,
+            "got": "27AADCD7314K1ZK",
+            "want": "27AADCD7314K1ZK",
+            "invented": false
+          }
+        ],
+        "taxable_value": [
+          {
+            "ok": false,
+            "got": null,
+            "want": "96000.00",
+            "invented": false
+          }
+        ],
+        "cgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "sgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "igst": [
+          {
+            "ok": true,
+            "got": "17280.00",
+            "want": "17280.00",
+            "invented": false
+          }
+        ],
+        "grand_total": [
+          {
+            "ok": true,
+            "got": "113280.00",
+            "want": "113280.00",
+            "invented": false
+          }
+        ],
+        "line_count": [
+          {
+            "ok": true,
+            "got": 1,
+            "want": 1,
+            "invented": false
+          }
+        ]
+      },
+      "llm": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "tokens_in": 1290,
+        "tokens_out": 941,
+        "cached": false
+      },
+      "kind": "invoices",
+      "code": null,
+      "statuses": [
+        "PENDING"
+      ],
+      "codes": [
+        [
+          "QTY_OVER_RECEIVED"
+        ]
+      ],
+      "decision_ok": true
+    },
+    {
+      "file": "M1_sahyadri_hsn_unknown.pdf",
+      "scenario": "HSN code not in the tax reference (rate cannot be verified) \u2014 medium-priority review",
+      "expected": "PENDING",
+      "seconds": 2.84,
+      "scanned": false,
+      "fields": {
+        "invoice_number": [
+          {
+            "ok": true,
+            "got": "SOS/26-27/1190",
+            "want": "SOS/26-27/1190",
+            "invented": false
+          }
+        ],
+        "invoice_date": [
+          {
+            "ok": true,
+            "got": "2026-11-21",
+            "want": "2026-11-21",
+            "invented": false
+          }
+        ],
+        "po_number": [
+          {
+            "ok": true,
+            "got": "PO-2026-0104",
+            "want": "PO-2026-0104",
+            "invented": false
+          }
+        ],
+        "vendor_gstin": [
+          {
+            "ok": true,
+            "got": "29AAKCS4821M1ZS",
+            "want": "29AAKCS4821M1ZS",
+            "invented": false
+          }
+        ],
+        "taxable_value": [
+          {
+            "ok": true,
+            "got": "7200.00",
+            "want": "7200.00",
+            "invented": false
+          }
+        ],
+        "cgst": [
+          {
+            "ok": true,
+            "got": "648.00",
+            "want": "648.00",
+            "invented": false
+          }
+        ],
+        "sgst": [
+          {
+            "ok": true,
+            "got": "648.00",
+            "want": "648.00",
+            "invented": false
+          }
+        ],
+        "igst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "grand_total": [
+          {
+            "ok": true,
+            "got": "8496.00",
+            "want": "8496.00",
+            "invented": false
+          }
+        ],
+        "line_count": [
+          {
+            "ok": true,
+            "got": 1,
+            "want": 1,
+            "invented": false
+          }
+        ]
+      },
+      "llm": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "tokens_in": 1319,
+        "tokens_out": 1018,
+        "cached": false
+      },
+      "kind": "invoices",
+      "code": null,
+      "statuses": [
+        "PENDING"
+      ],
+      "codes": [
+        [
+          "HSN_UNKNOWN",
+          "TAX_NOT_VERIFIABLE"
+        ]
+      ],
+      "decision_ok": true
+    },
+    {
+      "file": "EC8_password_protected.pdf",
+      "scenario": "EC-8 password-protected PDF",
+      "expected": "UPLOAD_REJECTED:FILE_ENCRYPTED",
+      "seconds": 0.09,
+      "scanned": false,
+      "fields": {},
+      "llm": null,
+      "kind": "rejected_upload",
+      "code": "FILE_ENCRYPTED",
+      "statuses": [],
+      "decision_ok": true
+    },
+    {
+      "file": "EC8_corrupted.pdf",
+      "scenario": "EC-8 corrupted PDF",
+      "expected": "UPLOAD_REJECTED:FILE_CORRUPTED",
+      "seconds": 0.02,
+      "scanned": false,
+      "fields": {},
+      "llm": null,
+      "kind": "rejected_upload",
+      "code": "FILE_CORRUPTED",
+      "statuses": [],
+      "decision_ok": true
+    },
+    {
+      "file": "EC8_invoice_word_doc.pdf",
+      "scenario": "EC-8 Word document renamed to .pdf",
+      "expected": "UPLOAD_REJECTED:FILE_UNSUPPORTED_TYPE",
+      "seconds": 0.02,
+      "scanned": false,
+      "fields": {},
+      "llm": null,
+      "kind": "rejected_upload",
+      "code": "FILE_UNSUPPORTED_TYPE",
+      "statuses": [],
+      "decision_ok": true
+    },
+    {
+      "file": "EC8_IMG_2041_wrong_attachment.jpg",
+      "scenario": "EC-8 unrelated image (no invoice content)",
+      "expected": "DOCUMENT_REJECTED:NOT_AN_INVOICE",
+      "seconds": 6.93,
+      "scanned": true,
+      "fields": {},
+      "llm": null,
+      "kind": "rejected_upload",
+      "code": "NOT_AN_INVOICE",
+      "statuses": [],
+      "decision_ok": true
+    },
+    {
+      "file": "EC4_indus_inv1+inv2_combined.pdf",
+      "scenario": "Multi-invoice PDF: invoices 1 and 2 in one file (document boundary detection)",
+      "expected": "APPROVED x2",
+      "seconds": 11.0,
+      "scanned": false,
+      "fields": {
+        "invoice_number": [
+          {
+            "ok": true,
+            "got": "IPI/2026/0411",
+            "want": "IPI/2026/0411",
+            "invented": false
+          },
+          {
+            "ok": true,
+            "got": "IPI/2026/0457",
+            "want": "IPI/2026/0457",
+            "invented": false
+          }
+        ],
+        "invoice_date": [
+          {
+            "ok": true,
+            "got": "2026-10-12",
+            "want": "2026-10-12",
+            "invented": false
+          },
+          {
+            "ok": true,
+            "got": "2026-10-26",
+            "want": "2026-10-26",
+            "invented": false
+          }
+        ],
+        "po_number": [
+          {
+            "ok": true,
+            "got": "PO-2026-0501",
+            "want": "PO-2026-0501",
+            "invented": false
+          },
+          {
+            "ok": true,
+            "got": "PO-2026-0501",
+            "want": "PO-2026-0501",
+            "invented": false
+          }
+        ],
+        "vendor_gstin": [
+          {
+            "ok": true,
+            "got": "24AAJFI6652R1ZO",
+            "want": "24AAJFI6652R1ZO",
+            "invented": false
+          },
+          {
+            "ok": true,
+            "got": "24AAJFI6652R1ZO",
+            "want": "24AAJFI6652R1ZO",
+            "invented": false
+          }
+        ],
+        "taxable_value": [
+          {
+            "ok": true,
+            "got": "40000.00",
+            "want": "40000.00",
+            "invented": false
+          },
+          {
+            "ok": true,
+            "got": "35000.00",
+            "want": "35000.00",
+            "invented": false
+          }
+        ],
+        "cgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          },
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "sgst": [
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          },
+          {
+            "ok": true,
+            "got": null,
+            "want": null,
+            "invented": false
+          }
+        ],
+        "igst": [
+          {
+            "ok": true,
+            "got": "7200.00",
+            "want": "7200.00",
+            "invented": false
+          },
+          {
+            "ok": true,
+            "got": "6300.00",
+            "want": "6300.00",
+            "invented": false
+          }
+        ],
+        "grand_total": [
+          {
+            "ok": true,
+            "got": "47200.00",
+            "want": "47200.00",
+            "invented": false
+          },
+          {
+            "ok": true,
+            "got": "41300.00",
+            "want": "41300.00",
+            "invented": false
+          }
+        ],
+        "line_count": [
+          {
+            "ok": true,
+            "got": 1,
+            "want": 1,
+            "invented": false
+          },
+          {
+            "ok": true,
+            "got": 1,
+            "want": 1,
+            "invented": false
+          }
+        ]
+      },
+      "llm": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cached": false
+      },
+      "kind": "invoices",
+      "code": null,
+      "statuses": [
+        "APPROVED",
+        "APPROVED"
+      ],
+      "codes": [
+        [],
+        []
+      ],
+      "decision_ok": true
+    }
+  ]
+}

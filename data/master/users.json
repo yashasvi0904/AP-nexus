@@ -1,0 +1,10 @@
+{
+  "_note": "DEVELOPMENT-ONLY users and tokens for the prototype's role-based access control. Tokens are stored hashed in the database. Never reuse these tokens outside local/demo environments.",
+  "users": [
+    {"username": "admin", "full_name": "Platform Admin", "role": "admin", "approval_limit": null, "token": "dev-admin-token"},
+    {"username": "ap.clerk", "full_name": "Kiran Rao", "role": "ap_clerk", "approval_limit": null, "token": "dev-clerk-token"},
+    {"username": "r.mehta", "full_name": "Ritu Mehta (AP Manager)", "role": "reviewer", "approval_limit": "1000000", "token": "dev-reviewer-token"},
+    {"username": "a.iyer", "full_name": "Arjun Iyer (AP Analyst)", "role": "reviewer", "approval_limit": "100000", "token": "dev-reviewer2-token"},
+    {"username": "auditor", "full_name": "Internal Audit", "role": "viewer", "approval_limit": null, "token": "dev-auditor-token"}
+  ]
+}
