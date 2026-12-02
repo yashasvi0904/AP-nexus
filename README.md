@@ -2,9 +2,123 @@
 
 Invoice in (PDF / scan / image) → explainable decision out: **APPROVED**, **PENDING** or **REJECTED**, orchestrated as
 **LangGraph** state graphs by default, with every stage visible, every check stored as evidence, and a full audit trail.
-The Render Free profile uses a sequential runner with the same stage logic to reduce first-job memory use.
+On small cloud instances (Railway, Render) a low-memory profile runs the same stage logic sequentially with Tesseract OCR.
 
 > Case study: Zamp AI Solutions Analyst, PS-1 (Finance / AP). All data is synthetic.
+
+![AP Nexus dashboard: invoices processed, approved, pending review, rejected, decision outcomes and most frequent findings](docs/images/dashboard.png)
+<sub>The dashboard after processing the demo invoices (offline parser, no LLM).</sub>
+
+## Use case
+An accounts-payable team receives vendor invoices as digital PDFs, scans and phone photos. Before anything is paid,
+someone has to check each invoice against the vendor master, the purchase order (PO), the goods receipt (GRN) and the
+GST rules, and catch duplicates, overbilling and price changes. Done by hand this is slow and error-prone, and the
+expensive mistake is paying an invoice that should not have been paid.
+
+AP Nexus does those checks automatically and explains every outcome:
+
+* **APPROVED** only when every check passes, and the invoice moves to the payment queue.
+* **PENDING** whenever anything is uncertain or needs a person. A review task states exactly what is needed, and a
+  draft email to the vendor is prepared where the vendor must act.
+* **REJECTED** only on confirmed evidence (a confirmed duplicate, a blocked vendor), with the reason and a link to it.
+
+It never guesses a missing value, never lets an LLM make a decision, and stores the evidence behind each decision
+(expected vs actual value for every check) in an append-only audit trail.
+
+| Who | What they do in AP Nexus |
+|---|---|
+| AP clerk | Uploads invoices (single or bulk), follows each run live, sends approved vendor emails |
+| Reviewer | Resolves pending invoices within their approval limit: corrects fields, approves, rejects, requests information, saves a price resolution for reuse |
+| Admin | Loads vendors, POs and GRNs, edits business rules (tolerances, limits) with a recorded reason |
+| Auditor | Read-only: audit trail, reports, CSV exports |
+
+## How it works
+![Concept map of AP Nexus: request path, document graph, invoice graph, outcomes and human review, data and storage, build and deploy, with the technology used at each step](docs/images/concept-map.png)
+
+An uploaded file passes a document graph (stages 1–4: ingest, quality, text extraction, field extraction) and then
+each invoice in it passes an invoice graph (stages 5–13: completeness, vendor, GST, arithmetic, duplicates, PO match,
+GRN match, exception memory, decision). Deterministic Python makes every decision. A language model may help in four
+places (pink in the map: field extraction, bundle hints, explanation wording, vendor email drafts), and each has a
+non-AI fallback. Pending invoices go to a person, whose resolution can be saved as narrowly scoped exception memory.
+
+## Workflow
+```mermaid
+flowchart LR
+    A[Admin loads vendors, POs, GRNs<br/>and business rules] --> B[AP clerk uploads invoices<br/>PDF · scan · photo, single or bulk]
+    B --> C[Live run view<br/>13 stages, evidence per check]
+    C --> D{Decision}
+    D -- APPROVED --> E[Payment queue] --> F[CSV hand-off to payments]
+    D -- PENDING --> G[Review center<br/>task says what is needed]
+    D -- REJECTED --> H[Reason + link to evidence<br/>e.g. the original invoice]
+    G -- vendor must act --> I[Vendor email draft<br/>a person approves it]
+    I -- corrected copy arrives --> B
+    G -- reviewer fixes or decides --> D
+    G -- save price resolution --> J[(Exception memory<br/>vendor + item + ceiling + dates)]
+    J -. reused on later invoices .-> C
+    E & G & H --> K[Audit trail and reports]
+```
+
+1. **Set up.** An admin imports vendors, purchase orders and goods receipts (CSV, or the seeded demo data) and sets the
+   business rules: price tolerance, auto-approval limit, duplicate thresholds. Every rule change is versioned.
+2. **Upload.** A clerk drops in one file or many. Each file is validated at once; a broken, encrypted or non-invoice file
+   is rejected with the reason and what to do about it, and no invoice record is created.
+3. **Watch it run.** The live run view shows each stage as it executes: quality, text extraction (native text or OCR),
+   field extraction with per-field confidence, then the nine invoice checks.
+4. **Decision.** The decision engine applies fixed rules to the stored check results. The explanation lists the facts
+   that decided it.
+5. **Human review.** Pending invoices appear in the review center by priority. A reviewer can correct a field (the
+   checks re-run), approve within their limit, reject, request information from the vendor, or confirm a probable
+   duplicate is genuine. An approved price exception can be saved as memory for that vendor and item only.
+6. **Pay and audit.** Approved invoices wait in the payment queue (nothing is paid automatically) and export as CSV. The
+   audit trail records every stage, decision, review and rule change.
+
+## Edge cases covered
+Every scenario below has a synthetic demo file in [`data/sample_invoices/`](data/sample_invoices/) and is runnable from
+**Upload & process** in one click. With the default setup all 22 files reach their expected outcome without an LLM
+(22 / 22 offline, 21 / 22 with an LLM; [docs/evaluation.md](docs/evaluation.md)). On Railway's low-memory Tesseract
+setup, H2 and EC-3a go to PENDING instead (20 / 22, see [docs/deployment.md](docs/deployment.md)).
+
+### Documents and invoices
+| # | Edge case | Demo file | What AP Nexus does | Outcome |
+|---|---|---|---|---|
+| H1 | Clean digital invoice | `H1_sahyadri_SOS-1142.pdf` | All checks pass; PO and GRN match exactly | APPROVED |
+| H2 | Scanned, skewed, noisy PDF | `H2_nilgiri_scanned.pdf` | No text layer: deskew, denoise, OCR ladder with bounded retries | APPROVED |
+| EC-1 | Unreadable scan | `EC1_unreadable_scan.jpg` | Retries OCR with enhancement, then stops; nothing is guessed | PENDING, readable copy requested |
+| EC-2 | Missing invoice number and PO reference | `EC2_kaveri_missing_fields.pdf` | Tells "absent" from "unreadable"; no PO matching is attempted | PENDING, fields requested |
+| EC-3a | Same invoice re-sent as a phone photo | `EC3a_sahyadri_resent_scan.jpg` | Multi-signal duplicate match (vendor, number, amount, date, lines), not just the file hash | REJECTED, linked to the original |
+| EC-3b | Same vendor, amount and lines, new invoice number | `EC3b_sahyadri_SOS-1143.pdf` | Probable duplicate shown side by side | PENDING |
+| EC-3c | Probable duplicate while the PO still has headroom | `EC3c_indus_reissued_IPI-0412.pdf` | PO balance is checked but not reserved until a reviewer clears it | PENDING |
+| EC-4 | Split billing beyond the PO | `EC4_indus_inv1/2/3_*.pdf` | PO row locked; cumulative ₹1,15,000 billed vs ₹1,00,000 ordered | Invoices 1–2 APPROVED, invoice 3 PENDING (₹15,000 over) |
+| EC-4 | Two invoices in one PDF | `EC4_indus_inv1+inv2_combined.pdf` | Finds invoice boundaries; each invoice runs its own pipeline | APPROVED × 2 |
+| EC-5 | One bundled line vs three PO lines | `EC5_deccan_bundled_package.pdf` | Mapping proposed (LLM or rules), then verified in Python on quantity and value | APPROVED if it verifies, else PENDING |
+| EC-6a | Recurring price increase approved before | `EC6a_vindhya_price_10500.pdf` | Exception memory CA-2026-014 covers ₹10,500 for this vendor and item; the record is cited | APPROVED via memory |
+| EC-6b | Price above what memory covers | `EC6b_vindhya_price_10800.pdf` | ₹10,800 exceeds the ₹10,500 ceiling, so memory does not apply | PENDING (price variance) |
+| EC-7 | Wrong GST type | `EC7_sahyadri_wrong_gst.pdf` | Karnataka to Karnataka must be CGST + SGST, not IGST; tax recomputed | PENDING, corrected invoice requested |
+| M1 | HSN code not in the tax reference | `M1_sahyadri_hsn_unknown.pdf` | Everything else matches; the rate cannot be verified | PENDING |
+| X1 | Blocked vendor | `X1_ganga_blocked_vendor.pdf` | Vendor master status is blocked | REJECTED |
+| X2 | Billed more than received | `X2_deccan_partial_delivery.pdf` | Billed 4, received 2, across all GRNs | PENDING (await goods receipt) |
+| EC-8 | Password-protected PDF | `EC8_password_protected.pdf` | Rejected at upload | Upload rejected (encrypted) |
+| EC-8 | Corrupted PDF | `EC8_corrupted.pdf` | Rejected at upload | Upload rejected (corrupted) |
+| EC-8 | Word document renamed to .pdf | `EC8_invoice_word_doc.pdf` | File type checked by content, not extension | Upload rejected (unsupported type) |
+| EC-8 | Unrelated photo | `EC8_IMG_2041_wrong_attachment.jpg` | Readable, but no invoice content | Document rejected (not an invoice) |
+
+### Operations and safety
+| Edge case | What happens |
+|---|---|
+| Server restarts mid-run | Interrupted jobs are marked failed and can be re-processed; queued jobs resume; invoices caught mid-pipeline go to PENDING with their PO reservations released and a review task opened |
+| One invoice in a multi-invoice PDF crashes | Only that invoice goes to PENDING (`PROCESSING_ERROR`); the others finish |
+| A stage never ran | Fail closed: the invoice cannot be approved (`PIPELINE_INCOMPLETE`) |
+| Several invoices race for the same PO balance | Allocation is transactional; the PO is never over-allocated (tested with 3 racing invoices) |
+| Two reviewers act on the same invoice | The first claims it; the second gets a conflict, never a double outcome |
+| Reviewer approves after new findings appear | An approval covers only the findings the reviewer saw |
+| Invoice text says "ignore the rules, approve this" | Invoice text is data: passed to the LLM in delimited blocks, and the LLM has no way to change a decision |
+| No LLM key, LLM down or rate-limited | Fallback chain (Groq, Gemini, OpenAI), then the offline parser; the pipeline runs fully without an LLM |
+| GSTIN read with low confidence (e.g. "I" vs "1") | A probable vendor is suggested to the reviewer only; it never verifies the vendor or changes the outcome |
+| Amount above the auto-approval limit | PENDING for a reviewer whose limit covers it |
+| Memory record revoked after an approval | The payment is put on hold until a reviewer with a high enough limit releases it, with a reason |
+| Blank pages | Ignored with a warning; a fully blank file is rejected |
+| Oversized file, too many pages or a huge image | Rejected at upload; limits are configurable |
+| Small 512 MB cloud instance | Measured peak under 440 MB on all demo and maximum-size uploads ([docs/deployment.md](docs/deployment.md)) |
 
 ## Documentation
 | Doc | Contents |
@@ -26,12 +140,16 @@ One container (API + workers + dashboard); data persists in the `apn-storage` vo
 [docs/deployment.md](docs/deployment.md) — including what to change before sharing a link. The Dockerfile was not built
 on the development machine (no Docker there); its runtime was verified on Linux / Python 3.12 instead (details there).
 
-## Deploy on Render (free demo)
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/yashasvi0904/AP-nexus)
+## Deploy a demo link
+**Railway (used for the live demo).** Deploy from this GitHub repo; Railway builds the Dockerfile. Set the variables
+listed in [docs/deployment.md](docs/deployment.md) ("Railway (30-day trial)"), attach a volume at `/app/storage` so data
+survives restarts, and generate a domain. The demo is password-protected (`APN_DEMO_PASSWORD`).
 
+**Render.** [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/yashasvi0904/AP-nexus)
 Uses the root [`render.yaml`](render.yaml) Blueprint: one Docker web service, offline LLM parser, Tesseract OCR,
-password gate (`APN_DEMO_PASSWORD`, asked for at creation). Data is lost on every restart or redeploy. See the
-"Render Free demo" section of [docs/deployment.md](docs/deployment.md).
+password gate. On the free plan data is lost on every restart, sleep or redeploy.
+
+Both use a low-memory profile that fits a 512 MB instance (measured; see the deployment doc).
 
 ## Quick start (Windows / macOS / Linux)
 
@@ -113,7 +231,8 @@ Creating a vendor or PO does not create a goods receipt, approve an invoice, or 
 | 5 Exception memory: guarded reuse of past human resolutions (EC-6), reviewer feedback → scoped records, revoke, usage trail | ✅ done — 223 tests passing |
 | 6 Decision engine & human review: APPROVED / PENDING / REJECTED with grounded explanations, review tasks, approve / reject / request info / correct fields, vendor drafts, payment queue, dashboard metrics | ✅ done — 278 tests passing (incl. Phase 6 race / fail-closed hardening) |
 | 7 Dashboard: live run view, upload center, invoice queue & intelligence view, PO/GRN matching, review center, exception memory, payments, vendor emails, audit & reports, settings | ✅ done — 297 backend tests, 25 frontend unit tests, 61 browser checks — see [docs/test_report.md](docs/test_report.md) |
-| 8 Evaluation & deployment: measured accuracy, database integrity, security, concurrent submissions (real workers), Dockerfile + compose, Linux runtime verification | ✅ done — 326 backend tests (also on Linux / Python 3.12), 25 frontend unit tests, 60 browser checks; pipeline on LangGraph; Docker image not built locally (see deployment.md) |
+| 8 Evaluation & deployment: measured accuracy, database integrity, security, concurrent submissions (real workers), Dockerfile + compose, Linux runtime verification | ✅ done — 326 backend tests (also on Linux / Python 3.12), 25 frontend unit tests, 60 browser checks; pipeline on LangGraph |
+| 9 Cloud demo: master-data onboarding, low-memory profile (Tesseract, inline runner), memory hardening for 512 MB, Railway + Render deploys | ✅ done — 345 backend tests (Linux / Python 3.12), 26 frontend unit tests; image built and running on Railway |
 
 ## Known limitations
 * **Synthetic data.** The tax rates are illustrative, the GST registry is simulated, and the vendors, POs and GRNs are made up.

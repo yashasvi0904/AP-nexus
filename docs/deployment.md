@@ -104,6 +104,50 @@ PENDING (low confidence) instead of REJECTED as a duplicate. The default RapidOC
 about 940 MB. The Docker image itself has not been built on the development machine; the first Render build is its
 first build. Do not upload confidential invoices.
 
+### Railway (30-day trial)
+
+Railway builds the same Dockerfile and runs the same low-memory profile as Render. Unlike Render Free, a Railway
+volume keeps the database and uploaded invoices across restarts and sleep. Trial: 30 days, a one-time $5 of usage,
+1 GB RAM, 0.5 GB volume. When the 30 days end or the $5 is spent, the service stops. No `railway.json` is used:
+Railway's config-as-code file is deprecated, and the dashboard settings below are all that is needed.
+
+1. Push to `main` on GitHub. At railway.com, sign in with GitHub, then **New Project → Deploy from GitHub repo**,
+   and pick the repository. Railway finds the `Dockerfile` and builds it (several minutes; the build also runs the
+   frontend tests).
+2. Service → **Variables → Raw Editor**, paste this, and replace the password with a long random one:
+   ```
+   PORT=8000
+   APN_DEMO_PASSWORD=change-me-to-a-long-random-password
+   APN_ENVIRONMENT=dev
+   APN_REQUIRE_AUTH=false
+   APN_LOG_JSON=true
+   APN_LLM_PROVIDER=offline
+   APN_LLM_FALLBACKS=offline
+   APN_OCR_ENGINE=tesseract
+   APN_WORKFLOW_ENGINE=inline
+   APN_WARM_UP_OCR=false
+   APN_WORKER_THREADS=1
+   APN_MAX_IMAGE_PIXELS=8000000
+   APN_MAX_PDF_PAGES=10
+   MALLOC_ARENA_MAX=2
+   OMP_THREAD_LIMIT=1
+   OMP_NUM_THREADS=1
+   OPENBLAS_NUM_THREADS=1
+   RAILWAY_RUN_UID=0
+   ```
+   `RAILWAY_RUN_UID=0` is required with a volume: Railway mounts volumes as root, and the image otherwise runs as
+   uid 1000, which could not write the database.
+3. Add a volume: right-click the project canvas (or ⌘K / Ctrl+K) → **Volume**, attach it to the service, and set the
+   mount path to **`/app/storage`**. The SQLite database, stored originals and quarantine live there.
+4. Service → **Settings → Networking → Generate Domain**, target port **8000**.
+5. Optional: **Settings → Deploy → Healthcheck Path** `/api/health` (Railway checks it only while deploying).
+6. Recommended: **Settings → Serverless** on. The service then sleeps 5–10 minutes after its last outbound traffic
+   and wakes on the next request (the first request can be slow or return 502; reload). This saves trial credit. It
+   takes effect on the next deploy. An open run page keeps the service awake while it streams.
+
+The memory figures above apply unchanged (the trial allows 1 GB, so there is headroom). If the stored data outgrows
+the 0.5 GB volume, uploads fail; use **Settings → Reset demo data** (deletes stored invoices and re-seeds master data).
+
 ## Database
 * **SQLite (shipped, tested).** WAL mode. Every transaction that writes starts with `BEGIN IMMEDIATE`: it takes the
   write lock first and waits up to 30 s for it, so concurrent workers and requests queue instead of failing. Code
