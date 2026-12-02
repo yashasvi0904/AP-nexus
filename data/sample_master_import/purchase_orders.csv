@@ -1,0 +1,2 @@
+po_number,vendor_code,po_date,taxable_total,place_of_supply,line_no,description,quantity,uom,unit_price,gst_rate
+CSV-DEMO-PO-001,CSV-DEMO-V001,2026-12-01,1000,29,1,Copy paper,10,REAM,100,18

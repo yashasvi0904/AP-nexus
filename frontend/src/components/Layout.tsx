@@ -83,7 +83,7 @@ export function Layout() {
           ))}
         </nav>
         <div className="border-t border-line px-5 py-3 text-[11.5px] text-ink-3">
-          Synthetic demo data · never pays automatically
+          Demo seed data · never pays automatically
         </div>
       </aside>
       {open && <div className="fixed inset-0 z-30 bg-black/30 lg:hidden" onClick={() => setOpen(false)} />}

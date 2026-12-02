@@ -1,0 +1,2 @@
+po_number,grn_number,receipt_date,line_no,received_qty,accepted_qty
+CSV-DEMO-PO-001,CSV-DEMO-GRN-001,2026-12-02,1,10,10

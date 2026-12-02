@@ -1,6 +1,6 @@
 /* Unit tests for following a run (stream → polling → reconnect) and for the SSE parser and API errors. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, request, streamEvents } from '../api'
+import { ApiError, api, request, streamEvents } from '../api'
 import { followRun, isTransient, type Connection } from '../live'
 import type { JobSnapshot } from '../types'
 
@@ -111,5 +111,14 @@ describe('request — API errors keep their status (409 handling depends on it)'
     expect(err.status).toBe(409)
     expect(err.isConflict).toBe(true)
     expect(err.message).toContain('REJECTED')
+  })
+
+  it('does not treat a failed CSV import as a successful form upload', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ detail: 'Vendor CSV row 2: invalid GSTIN' }), { status: 422 })))
+    const form = new FormData()
+    form.append('vendors_file', new Blob(['vendor_code,legal_name,state_code']), 'vendors.csv')
+    await expect(api.uploadStrict('/master-data/import', form)).rejects.toMatchObject({
+      status: 422, message: 'Vendor CSV row 2: invalid GSTIN',
+    })
   })
 })

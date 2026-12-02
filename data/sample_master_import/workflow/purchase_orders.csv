@@ -1,0 +1,2 @@
+po_number,vendor_code,po_date,taxable_total,place_of_supply,line_no,item_code,description,hsn_sac,quantity,uom,unit_price,gst_rate
+PO-2026-0999,V001,2026-12-01,1000,29,1,WF-PAPER-01,"A4 Copier Paper 75 GSM (500 sheets/ream)",4802,10,REAM,100,18

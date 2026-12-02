@@ -43,6 +43,17 @@ container runs the database migrations and seeds the synthetic master data. Star
 * LLM keys on a public deployment spend your provider quota on every upload. Rate limits are handled (cooldown,
   fallback, offline parser), but cost is not capped.
 
+### Render Free demo
+
+The root `render.yaml` defines a password-gated, offline-only demo service. In Render, create a Blueprint from the
+repository and enter a value for `APN_DEMO_PASSWORD` when prompted. Keep the current changes in the selected Git
+branch before deploying.
+
+This is for a short demo, not production: the free service has 512 MB RAM, sleeps after 15 minutes without traffic,
+and its local filesystem is erased when it sleeps, restarts, or redeploys. The SQLite database, uploaded invoices,
+and imported master data can therefore be lost; re-import custom data after a restart. OCR runs without warm-up to
+reduce memory use, but processing scans may still exceed the free memory limit. Do not upload confidential invoices.
+
 ## Database
 * **SQLite (shipped, tested).** WAL mode. Every transaction that writes starts with `BEGIN IMMEDIATE`: it takes the
   write lock first and waits up to 30 s for it, so concurrent workers and requests queue instead of failing. Code

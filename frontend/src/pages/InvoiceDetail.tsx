@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, BrainCircuit, CheckCircle2, ChevronDown, Copy, FileSearch, History, Mail, ScanText, ShieldCheck, UserCheck } from 'lucide-react'
+import { ArrowLeft, BrainCircuit, CheckCircle2, ChevronDown, Copy, FileSearch, History, Mail, ScanText, ShieldCheck, UserCheck, UserRoundPlus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { DecisionSummary, UploadWarnings } from '../components/Decision'
@@ -8,9 +8,11 @@ import { ReconciliationView, resolvedLabel } from '../components/ReconciliationV
 import { ReviewActions } from '../components/ReviewActions'
 import { StageTimeline } from '../components/StageTimeline'
 import { DraftCard } from '../components/Drafts'
-import { Badge, Card, CodeChip, Confidence, Empty, ErrorState, KV, Loading, PageHeader, StageIcon, StatusBadge, Table, Tabs, Td, Th, cx } from '../components/ui'
+import { MasterDataOnboard } from '../components/MasterDataOnboard'
+import { Badge, Button, Card, CodeChip, Confidence, Empty, ErrorState, KV, Loading, PageHeader, StageIcon, StatusBadge, Table, Tabs, Td, Th, cx } from '../components/ui'
 import { api } from '../lib/api'
 import { date, dateTime, duration, humanize, inr, num, show } from '../lib/format'
+import { useSession } from '../lib/session'
 import type { AuditEntry, Check, Communication, Decision, FieldValue, HumanReviewRow, InvoiceDetail as Detail, ReviewTask } from '../lib/types'
 
 type Tab = 'fields' | 'checks' | 'match' | 'duplicates' | 'review' | 'audit' | 'pipeline'
@@ -25,6 +27,8 @@ const MONEY = new Set(['subtotal', 'taxable_value', 'discount', 'freight', 'cgst
 export default function InvoiceDetail() {
   const id = Number(useParams().id)
   const [tab, setTab] = useState<Tab>('fields')
+  const [onboarding, setOnboarding] = useState(false)
+  const { can } = useSession()
   const detail = useQuery({ queryKey: ['invoice', id], queryFn: () => api.get<Detail>(`/invoices/${id}`),
     refetchInterval: (q) => (q.state.data?.invoice.status === 'PROCESSING' ? 1500 : false) })
   const decision = useQuery({ queryKey: ['decision', id], queryFn: () => api.get<Decision>(`/invoices/${id}/decision`) })
@@ -48,10 +52,14 @@ export default function InvoiceDetail() {
         crumbs={<Link to="/invoices" className="inline-flex items-center gap-1 hover:underline"><ArrowLeft className="size-3.5" />Invoice queue</Link>}
         title={<span className="flex flex-wrap items-center gap-3">{inv.invoice_number ?? <span className="italic text-ink-3">No invoice number</span>}<StatusBadge status={inv.status} hold={!!holdTask} size="lg" /></span>}
         subtitle={<span>{inv.public_id} · {decision.data?.report?.matched.vendor ? `${decision.data.report.matched.vendor.code} ${decision.data.report.matched.vendor.name}` : inv.vendor_name ? `${inv.vendor_name} (as printed, not verified)` : 'vendor not identified'} · <span className="font-medium text-ink num">{inr(inv.grand_total)}</span>{inv.po_number && <> · {inv.po_number}</>} · {d.document.original_filename}{inv.pages[0] ? ` (p. ${inv.pages[0]}${inv.pages[1] && inv.pages[1] !== inv.pages[0] ? `–${inv.pages[1]}` : ''})` : ''}</span>}
-        actions={<ReviewActions detail={d} decision={decision.data} taskId={reviewTask?.id ?? null} holdTaskId={holdTask?.id ?? null} />}
+        actions={<div className="flex flex-wrap items-center gap-2">
+          {can('admin') && !inv.vendor_id && <Button icon={<UserRoundPlus className="size-4" />} onClick={() => setOnboarding(true)}>Create vendor & PO</Button>}
+          <ReviewActions detail={d} decision={decision.data} taskId={reviewTask?.id ?? null} holdTaskId={holdTask?.id ?? null} />
+        </div>}
       />
 
       <UploadWarnings doc={d.document} />
+      {onboarding && <MasterDataOnboard detail={d} onClose={() => setOnboarding(false)} />}
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <Card title="Decision & evidence" subtitle="Assembled by the deterministic decision engine from the recorded checks — nothing here is generated free-text">
           {decision.isLoading && <Loading rows={4} />}

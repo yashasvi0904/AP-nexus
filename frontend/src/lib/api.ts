@@ -49,7 +49,9 @@ function gateExpired() {
   if (typeof window !== 'undefined') window.location.assign('/')
 }
 
-export async function request<T>(method: string, path: string, body?: unknown, init?: RequestInit): Promise<T> {
+export async function request<T>(
+  method: string, path: string, body?: unknown, init?: RequestInit, options: { preserveForm422?: boolean } = {},
+): Promise<T> {
   const isForm = body instanceof FormData
   const res = await fetch(`/api${path}`, {
     method,
@@ -63,7 +65,7 @@ export async function request<T>(method: string, path: string, body?: unknown, i
     try { data = JSON.parse(text) } catch { data = text }
   }
   if (res.status === 401 && isGate(data)) gateExpired()
-  if (!res.ok && !(res.status === 422 && isForm)) {
+  if (!res.ok && !(res.status === 422 && isForm && options.preserveForm422 !== false)) {
     throw new ApiError(res.status, messageOf(data, `${res.status} ${res.statusText}`), data)
   }
   return data as T
@@ -75,6 +77,7 @@ export const api = {
   put: <T>(path: string, body?: unknown) => request<T>('PUT', path, body),
   patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, body),
   upload: <T>(path: string, form: FormData) => request<T>('POST', path, form),
+  uploadStrict: <T>(path: string, form: FormData) => request<T>('POST', path, form, undefined, { preserveForm422: false }),
 }
 
 /** Fetch a protected file (document preview) as an object URL — <iframe>/<img> cannot send the token header. */

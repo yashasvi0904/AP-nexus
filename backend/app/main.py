@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import core, documents, memory, processing, review, ui
+from app.api.routes import core, documents, master_data, memory, processing, review, ui
 from app.core.config import get_settings
 from app.core.gate import install_gate
 from app.core.logging import configure_logging
@@ -57,6 +57,7 @@ def create_app() -> FastAPI:
     install_gate(app)  # no-op unless APN_DEMO_PASSWORD is set
     app.include_router(memory.router, prefix="/api")  # before core: /exceptions/policy must win over /exceptions/{id}
     app.include_router(core.router, prefix="/api")
+    app.include_router(master_data.router, prefix="/api")
     app.include_router(documents.router, prefix="/api")
     app.include_router(processing.router, prefix="/api")
     app.include_router(review.router, prefix="/api")

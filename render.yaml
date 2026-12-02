@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: ap-nexus-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: APN_ENVIRONMENT
+        value: dev
+      - key: APN_REQUIRE_AUTH
+        value: "false"
+      - key: APN_DEMO_PASSWORD
+        sync: false
+      - key: APN_LOG_JSON
+        value: "true"
+      - key: APN_WARM_UP_OCR
+        value: "false"
+      - key: APN_WORKER_THREADS
+        value: "1"
+      - key: APN_LLM_PROVIDER
+        value: offline
+      - key: APN_LLM_FALLBACKS
+        value: offline

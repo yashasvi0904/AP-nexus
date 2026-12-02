@@ -15,6 +15,7 @@ with every stage visible, every check stored as evidence, and a full audit trail
 | [docs/test_report.md](docs/test_report.md) | Every test layer with measured results, bugs found and fixed |
 | [docs/evaluation.md](docs/evaluation.md) | Measured decision and extraction accuracy on the demo set (offline and LLM runs) |
 | [docs/deployment.md](docs/deployment.md) | Docker, configuration, security for a shared link, database notes, operations |
+| [docs/erp_integration.md](docs/erp_integration.md) | ERP connector design, SAP product-specific API/auth prerequisites, mapping, and go-live checklist |
 
 ## Run with Docker
 ```bash
@@ -85,7 +86,13 @@ read-only auditor); the server enforces every permission — the UI only hides w
 | Vendor emails | Drafts, stale drafts (edited by a person, then findings changed), approved, discarded |
 | Exception memory | Records in force / expired / revoked, guardrails, usage ledger, revoke |
 | Audit & reports | Full audit trail with filters; CSV exports (invoice register, payment hand-off, audit) |
-| Settings | Versioned business rules (admin edits with reason), vendor master, extraction engine status, demo reset |
+| Settings | Versioned business rules (admin edits with reason), vendor master, ERP integration design/status (not live), admin-only vendor/PO/GRN CSV import, extraction engine status, demo reset |
+
+#### Loading your own master data
+
+Administrators can use **Settings → Master-data import** to import UTF-8 CSV files for vendors, purchase orders (one row per PO line), and goods receipts (one row per received PO line). Header-only templates are available in the UI. Files are limited to 5 MB and 10,000 rows each; a submission is atomic, rejects duplicate master keys, and adds an audit event. Vendors and POs may also be created from the invoice detail page when an invoice has no matched vendor. Those extracted values are unverified and must be checked before saving.
+
+Creating a vendor or PO does not create a goods receipt, approve an invoice, or authorize payment. Import the actual receipt quantities separately, then use **Re-process** on affected invoices so the normal validation and three-way match rerun against the new data. GSTIN checks are structural only and do not verify a registration with GSTN.
 
 ## Status
 
