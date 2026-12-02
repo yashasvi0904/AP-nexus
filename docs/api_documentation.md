@@ -91,7 +91,7 @@ Legend: ✅ implemented · 🔜 planned phase
 | POST | `/api/demo/reset` | Wipe transactional data, re-seed master data (admin) ✅ P1 |
 | POST | `/api/demo/seed-history` | Idempotently process EC-4 invoices 1 and 2 as demo history (admin; refused in prod) ✅ P4 |
 | GET | `/api/demo/samples` · POST `/api/demo/samples/{file}` | List the synthetic demo set; submit one through the normal ingestion + pipeline (manifest files only; refused in prod) ✅ P7 |
-| GET | `/api/workflow/graph` | The compiled LangGraph pipeline (document + invoice graphs): nodes, edges, Mermaid ✅ |
+| GET | `/api/workflow/graph` | Active workflow description (document + invoice stages, routing, Mermaid); the engine depends on deployment profile ✅ |
 | POST | `/api/gate/login` · GET `/api/gate/logout` | Shared demo-password gate (only when `APN_DEMO_PASSWORD` is set): everything except `/api/health` requires the gate cookie ✅ |
 | GET | `/api/dev/personas` | Seeded dev users + tokens for the dashboard's role switcher (404 in prod or when `APN_REQUIRE_AUTH=true`) ✅ P7 |
 | GET | `/` and client routes | Built dashboard (`frontend/dist`) served by FastAPI with SPA fallback (same origin as the API) ✅ P7 |

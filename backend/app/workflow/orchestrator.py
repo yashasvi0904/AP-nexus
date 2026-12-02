@@ -579,11 +579,69 @@ def run_job(job_id: str) -> None:
         job_id_var.reset(token)
 
 
+def _run_inline(ctx: Ctx) -> None:
+    """Run the same document stages without importing the heavier LangGraph runtime."""
+    stage_fns = {"quality": stage_quality, "text_extraction": stage_text_extraction, "structuring": stage_structuring}
+    for key in DOC_STAGES:
+        t0 = _stage_start(ctx, key)
+        outcome = stage_fns[key](ctx)
+        _stage_finish(ctx, key, t0, outcome)
+        if outcome.stop == "UNREADABLE":
+            _skip_doc_stages_after(ctx, key, "Document unreadable — stopped before extracting or matching anything")
+            _finalise_unreadable(ctx)
+            _sync_job_invoice_stages(ctx)
+            _complete(ctx, "completed")
+            return
+        if outcome.stop == "NOT_AN_INVOICE":
+            _skip_doc_stages_after(ctx, key, "Not an invoice — upload rejected")
+            _finalise_not_invoice(ctx, outcome.summary)
+            _complete(ctx, "rejected")
+            return
+    _process_all_invoices(ctx)
+
+
 def _run(ctx: Ctx) -> None:
-    """Execute the document through the LangGraph pipeline (app/workflow/graph.py)."""
+    """Execute the document pipeline using the deployment's configured workflow engine."""
+    if ctx.settings.workflow_engine == "inline":
+        _run_inline(ctx)
+        return
     from app.workflow.graph import document_graph
 
     document_graph().invoke({"ctx": ctx, "stopped_at": None, "stop": None, "summary": None})
+
+
+def describe_inline_workflow() -> dict[str, Any]:
+    def graph_data(nodes: list[str], edges: list[dict[str, Any]]) -> dict[str, Any]:
+        mermaid = "\n".join(["flowchart TD", *(f"  {e['source']} --> {e['target']}" for e in edges)])
+        return {"nodes": nodes, "edges": edges, "mermaid": mermaid}
+
+    document_nodes = [*DOC_STAGES, "unreadable", "not_invoice", "invoices"]
+    document_edges: list[dict[str, Any]] = []
+    for index, key in enumerate(DOC_STAGES):
+        target = DOC_STAGES[index + 1] if index + 1 < len(DOC_STAGES) else "invoices"
+        document_edges.extend([
+            {"source": key, "target": target, "conditional": True},
+            {"source": key, "target": "unreadable", "conditional": True},
+            {"source": key, "target": "not_invoice", "conditional": True},
+        ])
+    document_edges.extend({"source": key, "target": "__end__", "conditional": False}
+                          for key in ("unreadable", "not_invoice", "invoices"))
+
+    invoice_nodes = [*INVOICE_STAGES, "finalise_stopped"]
+    invoice_edges: list[dict[str, Any]] = []
+    for index, key in enumerate(INVOICE_STAGES):
+        target = INVOICE_STAGES[index + 1] if index + 1 < len(INVOICE_STAGES) else "__end__"
+        invoice_edges.extend([
+            {"source": key, "target": target, "conditional": True},
+            {"source": key, "target": "finalise_stopped", "conditional": True},
+        ])
+    invoice_edges.append({"source": "finalise_stopped", "target": "__end__", "conditional": False})
+    return {
+        "engine": "Inline stage runner",
+        "version": "low-memory",
+        "document": graph_data(document_nodes, document_edges),
+        "invoice": graph_data(invoice_nodes, invoice_edges),
+    }
 
 
 def _process_all_invoices(ctx: Ctx) -> None:
@@ -605,18 +663,33 @@ def _process_all_invoices(ctx: Ctx) -> None:
 
 
 def _process_invoice(ctx: Ctx, inv_id: int, ex: ExtractedInvoice) -> None:
-    """Run one invoice through the LangGraph invoice graph (app/workflow/graph.py)."""
-    from app.workflow.graph import invoice_graph
-
+    """Run one invoice using the configured graph or memory-limited sequential runner."""
     with SessionLocal() as db:
         inv = db.get(Invoice, inv_id)
         fields = {k: fv.model_dump(mode="json") for k, fv in ex.fields.items()}
         st = InvState(facts=from_invoice(inv, fields, ctx.document_sha256), run_no=ctx.run_no)
-        final = invoice_graph().invoke({"ctx": ctx, "db": db, "inv": inv, "ex": ex, "st": st, "stopped": None, "hint": None,
-                                        "route": []})
-        route = final.get("route", [])
-        audit.record(db, "graph_route", f"{inv.public_id} · LangGraph route: {' → '.join(route)}", invoice_id=inv.id,
-                     document_id=ctx.document_id, job_id=ctx.job_id, data={"route": route, "stopped_at": final.get("stopped")})
+        stopped_at = None
+        if ctx.settings.workflow_engine == "inline":
+            route = []
+            for key in INVOICE_STAGES:
+                outcome, hint = _run_invoice_stage(ctx, db, inv, ex, st, key)
+                route.append(key)
+                if outcome.stop:
+                    stopped_at = key
+                    _finalise_stopped(ctx, db, inv, key, hint)
+                    route.append("finalise_stopped")
+                    break
+            engine_name = "Inline runner"
+        else:
+            from app.workflow.graph import invoice_graph
+
+            final = invoice_graph().invoke({"ctx": ctx, "db": db, "inv": inv, "ex": ex, "st": st, "stopped": None, "hint": None,
+                                            "route": []})
+            route = final.get("route", [])
+            stopped_at = final.get("stopped")
+            engine_name = "LangGraph"
+        audit.record(db, "graph_route", f"{inv.public_id} · {engine_name} route: {' → '.join(route)}", invoice_id=inv.id,
+                     document_id=ctx.document_id, job_id=ctx.job_id, data={"route": route, "stopped_at": stopped_at})
         db.commit()
 
 

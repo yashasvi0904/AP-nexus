@@ -27,8 +27,8 @@ Companion documents:
 
 ## 2. System architecture
 
-One **orchestrator** drives a fixed sequence of **stages**, executed as compiled **LangGraph** state graphs. Each stage calls deterministic **services**
-(and, where useful, an LLM adapter). We deliberately do **not** run multiple autonomous agents: the
+One **orchestrator** drives a fixed sequence of **stages**, executed as compiled **LangGraph** state graphs by default. Each stage calls deterministic **services**
+(and, where useful, an LLM adapter). The Render Free profile uses a sequential runner over the same stage functions to avoid loading LangGraph on its first job. We deliberately do **not** run multiple autonomous agents: the
 workflow is a known, auditable sequence, and financial control should not depend on agents negotiating
 with each other. The "agents" in the concept diagram map to modules as shown below.
 

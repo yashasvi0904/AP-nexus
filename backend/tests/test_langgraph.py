@@ -1,11 +1,14 @@
 """The pipeline runs as LangGraph state graphs: structure, and the route each scenario actually takes."""
 from __future__ import annotations
 
+import sys
+
 from sqlalchemy import select
 
 from app.models import AuditLog
+from app.workflow import orchestrator
 from app.workflow.graph import describe, document_graph, invoice_graph
-from app.workflow.orchestrator import DOC_STAGES, INVOICE_STAGES
+from app.workflow.orchestrator import Ctx, DOC_STAGES, INVOICE_STAGES, StageOutcome, _run
 from tests.conftest import sample
 
 FULL = list(INVOICE_STAGES)
@@ -67,6 +70,43 @@ def test_document_level_branches(client, db):
     assert snap["invoices"][0]["decision_codes"] == ["UNREADABLE_DOCUMENT"] and routes == []
     snap, routes = _route(client, db, "EC8_IMG_2041_wrong_attachment.jpg")  # → not_invoice node
     assert snap["job"]["status"] == "rejected" and snap["invoices"] == [] and routes == []
+
+
+def test_inline_runner_preserves_invoice_and_early_stop_routes(client, db, app_env):
+    app_env.workflow_engine = "inline"
+    snap, routes = _route(client, db, "H1_sahyadri_SOS-1142.pdf")
+    assert snap["invoices"][0]["status"] == "APPROVED"
+    assert routes == [FULL]
+
+    snap, routes = _route(client, db, "EC2_kaveri_missing_fields.pdf")
+    assert snap["invoices"][0]["status"] == "PENDING"
+    assert routes == [["completeness", "finalise_stopped"]]
+
+
+def test_inline_runner_does_not_import_langgraph(monkeypatch, app_env):
+    app_env.workflow_engine = "inline"
+    monkeypatch.setitem(sys.modules, "app.workflow.graph", None)
+    monkeypatch.setattr(orchestrator, "_stage_start", lambda *_: 0.0)
+    monkeypatch.setattr(orchestrator, "_stage_finish", lambda *_: None)
+    for key in DOC_STAGES:
+        monkeypatch.setattr(orchestrator, {"quality": "stage_quality", "text_extraction": "stage_text_extraction",
+                                           "structuring": "stage_structuring"}[key],
+                            lambda *_args, key=key: StageOutcome("passed", key))
+    completed = []
+    monkeypatch.setattr(orchestrator, "_process_all_invoices", lambda _ctx: completed.append(True))
+    ctx = Ctx(job_id="test", document_id=1, content=b"", kind="pdf", settings=app_env, cfg={}, company={})
+
+    _run(ctx)
+
+    assert completed == [True]
+
+
+def test_inline_workflow_description_does_not_claim_langgraph(client, app_env):
+    app_env.workflow_engine = "inline"
+    data = client.get("/api/workflow/graph").json()
+    assert data["engine"] == "Inline stage runner"
+    assert data["document"]["nodes"] == [*DOC_STAGES, "unreadable", "not_invoice", "invoices"]
+    assert data["invoice"]["nodes"] == [*FULL, "finalise_stopped"]
 
 
 def test_workflow_graph_endpoint(client):

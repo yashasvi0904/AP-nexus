@@ -44,6 +44,7 @@ class Settings(BaseSettings):
     process_inline: bool = False  # tests: run the pipeline synchronously inside the request
     warm_up_ocr: bool = True
     ocr_engine: Literal["rapidocr", "tesseract"] = "rapidocr"
+    workflow_engine: Literal["langgraph", "inline"] = "langgraph"
 
     # LLM (optional — the pipeline runs fully offline without a key)
     # Primary provider; on error/timeout the client falls back through llm_fallbacks, then offline.

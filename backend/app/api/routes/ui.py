@@ -101,7 +101,11 @@ def list_reconciliations(limit: int = Query(200, ge=1, le=1000), db: Session = D
 # ---------------------------------------------------------------------------- workflow graph (LangGraph)
 @router.get("/workflow/graph", tags=["system"])
 def workflow_graph(_: User = Depends(get_current_user)) -> dict[str, Any]:
-    """The compiled LangGraph pipeline as data: nodes, edges (conditional or not) and a Mermaid diagram."""
+    """Describe the configured workflow without loading an unused engine."""
+    if get_settings().workflow_engine == "inline":
+        from app.workflow.orchestrator import describe_inline_workflow
+
+        return describe_inline_workflow()
     from app.workflow.graph import describe
 
     return describe()

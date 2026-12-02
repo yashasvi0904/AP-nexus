@@ -34,6 +34,7 @@ container runs the database migrations and seeds the synthetic master data. Star
 | `APN_WORKER_THREADS` | `2` | Pipeline workers per process. |
 | `APN_MAX_UPLOAD_MB`, `APN_MAX_BULK_FILES` | 15, 25 | Upload limits (per file, per bulk upload). |
 | `APN_OCR_ENGINE` | `rapidocr` | `tesseract` selects the lower-memory OCR path used by Render. |
+| `APN_WORKFLOW_ENGINE` | `langgraph` | `inline` runs the same stage logic sequentially without loading LangGraph; Render uses this profile. |
 | `APN_MAX_IMAGE_PIXELS` | 60,000,000 | Maximum decoded image size; Render sets this to 12,000,000. |
 
 ### Exposing it to other people (e.g. a demo link)
@@ -48,9 +49,10 @@ container runs the database migrations and seeds the synthetic master data. Star
 ### Render Free demo
 
 The root `render.yaml` defines a password-gated, offline-only demo service. It uses Tesseract instead of RapidOCR's
-ONNX Runtime model to reduce inference memory; the Docker image installs Tesseract. In Render, create a Blueprint
-from the repository and enter a value for `APN_DEMO_PASSWORD` when prompted. Keep the current changes in the
-selected Git branch before deploying.
+ONNX Runtime model and the inline stage runner instead of loading LangGraph on the first job, reducing memory spikes
+on the 512 MB instance. Both workflow engines use the same stage functions and decision rules. The Docker image
+installs Tesseract. In Render, create a Blueprint from the repository and enter a value for `APN_DEMO_PASSWORD`
+when prompted. Keep the current changes in the selected Git branch before deploying.
 
 This is for a short demo, not production: the free service has 512 MB RAM, sleeps after 15 minutes without traffic,
 and its local filesystem is erased when it sleeps, restarts, or redeploys. The SQLite database, uploaded invoices,

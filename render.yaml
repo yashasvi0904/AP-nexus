@@ -20,6 +20,8 @@ services:
         value: "false"
       - key: APN_OCR_ENGINE
         value: tesseract
+      - key: APN_WORKFLOW_ENGINE
+        value: inline
       - key: APN_MAX_IMAGE_PIXELS
         value: "12000000"
       - key: APN_WORKER_THREADS

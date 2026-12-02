@@ -1,7 +1,8 @@
 # AP Nexus — Intelligent Invoice Processing
 
-Invoice in (PDF / scan / image) → explainable decision out: **APPROVED**, **PENDING** or **REJECTED**, orchestrated as **LangGraph** state graphs,
-with every stage visible, every check stored as evidence, and a full audit trail.
+Invoice in (PDF / scan / image) → explainable decision out: **APPROVED**, **PENDING** or **REJECTED**, orchestrated as
+**LangGraph** state graphs by default, with every stage visible, every check stored as evidence, and a full audit trail.
+The Render Free profile uses a sequential runner with the same stage logic to reduce first-job memory use.
 
 > Case study: Zamp AI Solutions Analyst, PS-1 (Finance / AP). All data is synthetic.
 

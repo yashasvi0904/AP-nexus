@@ -46,12 +46,12 @@ export function WorkflowGraphCard() {
   const q = useQuery({ queryKey: ['workflow-graph'], queryFn: () => api.get<Workflow>('/workflow/graph'), staleTime: Infinity })
   return (
     <Card title={<span className="flex items-center gap-2"><GitBranch className="size-4" />Workflow engine</span>}
-      subtitle="The pipeline runs as compiled LangGraph state graphs — drawn here from the running graphs, not a static picture">
+      subtitle="Stage order and early-stop routes selected by the current deployment">
       {q.isLoading && <Loading />}
       {q.error && <ErrorState error={q.error} />}
       {q.data && (
         <div className="space-y-5">
-          <p className="text-[13px] text-ink-2"><Badge tone="accent">{q.data.engine} {q.data.version}</Badge> <span className="ml-1">Stages are graph nodes; early stops are conditional edges. The LLM only interprets text inside field extraction — every decision is deterministic code.</span></p>
+          <p className="text-[13px] text-ink-2"><Badge tone="accent">{q.data.engine} {q.data.version}</Badge> <span className="ml-1">Early stops route to review or rejection as appropriate. The LLM only interprets text inside field extraction — every decision is deterministic code.</span></p>
           <div><p className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-ink-3">Document graph</p><Flow g={q.data.document} /></div>
           <div><p className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-ink-3">Invoice graph (once per invoice in the file)</p><Flow g={q.data.invoice} /></div>
         </div>
