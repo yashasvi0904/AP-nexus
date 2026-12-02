@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import io
 import logging
+import threading
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -22,6 +23,7 @@ from PIL import Image, UnidentifiedImageError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core import memory
 from app.core.config import Settings
 from app.db.base import utcnow
 from app.models import InvoiceDocument, ProcessingJob
@@ -33,6 +35,7 @@ log = logging.getLogger("apnexus.ingestion")
 
 MAX_IMAGE_PIXELS = 60_000_000  # ~ A4 at 1000 dpi; larger is either a decompression bomb or absurd
 BLANK_INK_RATIO = 0.002        # < 0.2% "ink" pixels and no text → blank page
+_DECODE_LOCK = threading.Lock()  # see validate_file
 
 # code -> (reason, corrective action)
 REJECTION_CATALOGUE: dict[str, tuple[str, str]] = {
@@ -98,6 +101,8 @@ def _validate_pdf(content: bytes, max_pages: int) -> FileValidation:
             except Exception as exc:
                 return _reject("FILE_CORRUPTED", "pdf", {"error": str(exc), "page": index + 1},
                                kind="PDF", detail=f"page {index + 1} cannot be rendered")
+            finally:
+                memory.empty_pdf_cache()  # even a 30-dpi thumbnail caches the full decoded scan
             samples = pix.samples
             ink = sum(1 for b in samples if b < 200) / max(len(samples), 1)
             chars = len(text.strip())
@@ -154,7 +159,10 @@ def validate_file(filename: str, content: bytes, *, max_bytes: int, max_pages: i
     if kind not in SUPPORTED_KINDS:
         return _reject("FILE_UNSUPPORTED_TYPE", kind, {"extension": extension_of(filename)}, kind=KIND_LABELS.get(kind, kind))
 
-    result = _validate_pdf(content, max_pages) if kind == "pdf" else _validate_image(content, kind, max_image_pixels)
+    # One decode at a time: an image is fully decoded here (≈50 MB for 12 MP), and parallel uploads on top of a
+    # running OCR job exceeded 512 MB on the Render profile. Validation takes well under a second per file.
+    with _DECODE_LOCK:
+        result = _validate_pdf(content, max_pages) if kind == "pdf" else _validate_image(content, kind, max_image_pixels)
 
     ext = extension_of(filename)
     declared = ALLOWED_EXTENSIONS.get(ext)

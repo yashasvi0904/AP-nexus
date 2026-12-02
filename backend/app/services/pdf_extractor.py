@@ -8,6 +8,7 @@ import fitz
 import numpy as np
 from PIL import Image, ImageOps
 
+from app.core import memory
 from app.services.text_layout import PageText, TextItem
 
 
@@ -46,10 +47,13 @@ def embedded_image_dpi(pdf_bytes: bytes, page_no: int) -> float | None:
 
 def render_page(pdf_bytes: bytes, page_no: int, dpi: int = 200) -> np.ndarray:
     """Rasterise one page to a BGR image."""
-    with fitz.open(stream=pdf_bytes, filetype="pdf") as doc:
-        pix = doc[page_no - 1].get_pixmap(dpi=dpi, colorspace=fitz.csRGB, alpha=False)
-        arr = np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width, 3)
-        return cv2.cvtColor(arr, cv2.COLOR_RGB2BGR)
+    try:
+        with fitz.open(stream=pdf_bytes, filetype="pdf") as doc:
+            pix = doc[page_no - 1].get_pixmap(dpi=dpi, colorspace=fitz.csRGB, alpha=False)
+            arr = np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width, 3)
+            return cv2.cvtColor(arr, cv2.COLOR_RGB2BGR)
+    finally:
+        memory.empty_pdf_cache()  # the decoded page image would otherwise stay cached (see app/core/memory.py)
 
 
 def load_image(data: bytes) -> tuple[np.ndarray, float | None]:

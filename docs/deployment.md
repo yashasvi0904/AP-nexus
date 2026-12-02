@@ -35,7 +35,8 @@ container runs the database migrations and seeds the synthetic master data. Star
 | `APN_MAX_UPLOAD_MB`, `APN_MAX_BULK_FILES` | 15, 25 | Upload limits (per file, per bulk upload). |
 | `APN_OCR_ENGINE` | `rapidocr` | `tesseract` selects the lower-memory OCR path used by Render. |
 | `APN_WORKFLOW_ENGINE` | `langgraph` | `inline` runs the same stage logic sequentially without loading LangGraph; Render uses this profile. |
-| `APN_MAX_IMAGE_PIXELS` | 60,000,000 | Maximum decoded image size; Render sets this to 12,000,000. |
+| `APN_MAX_IMAGE_PIXELS` | 60,000,000 | Maximum decoded image size; Render sets this to 8,000,000. |
+| `APN_MAX_PDF_PAGES` | 50 | Maximum pages per PDF; Render sets this to 10. |
 
 ### Exposing it to other people (e.g. a demo link)
 * `dev` + `REQUIRE_AUTH=false` means **anyone with the URL is an administrator** and can read the dev tokens.
@@ -51,16 +52,57 @@ container runs the database migrations and seeds the synthetic master data. Star
 The root `render.yaml` defines a password-gated, offline-only demo service. It uses Tesseract instead of RapidOCR's
 ONNX Runtime model and the inline stage runner instead of loading LangGraph on the first job, reducing memory spikes
 on the 512 MB instance. Both workflow engines use the same stage functions and decision rules. The Docker image
-installs Tesseract. In Render, create a Blueprint from the repository and enter a value for `APN_DEMO_PASSWORD`
-when prompted. Keep the current changes in the selected Git branch before deploying.
+installs Tesseract.
 
-This is for a short demo, not production: the free service has 512 MB RAM, sleeps after 15 minutes without traffic,
-and its local filesystem is erased when it sleeps, restarts, or redeploys. The SQLite database, uploaded invoices,
-and imported master data can therefore be lost; re-import custom data after a restart. OCR processes one page at a
-time without model warm-up, upscaling, or denoising, and images are limited to 12 megapixels. Tesseract accuracy in
-this deployment profile has not been measured. Docker and the Tesseract binary are unavailable on the development
-machine, so the container build and live Render memory use still need verification after deployment. Uncertain scans
-should go to review. Do not upload confidential invoices.
+Steps:
+1. Commit and push to `main` on GitHub. Render builds from the repository, not from local files.
+2. In the Render dashboard: **New → Blueprint**, connect the GitHub repository, and select it. Render reads
+   `render.yaml` (Docker runtime, Free plan, Singapore region, `main` branch).
+3. When prompted, enter a value for `APN_DEMO_PASSWORD`. This is the access password visitors must type.
+4. Click **Apply**. The first build takes several minutes: it runs the frontend tests and build, then installs
+   the Python dependencies. The service is live when `/api/health` responds, at `https://ap-nexus-demo.onrender.com`
+   (or with a suffix if that name is taken).
+5. Later pushes to `main` redeploy automatically (`autoDeploy: true`).
+
+The container listens on Render's `$PORT` (the Blueprint sets it to 8000) and trusts the proxy's forwarded
+headers, so the gate cookie is marked `Secure` over HTTPS. `/api/health` is exempt from the password gate so
+Render's health check passes.
+
+#### Memory on the 512 MB instance (measured)
+Measured on Linux (Python 3.12, Tesseract 5.5) with exactly the `render.yaml` environment. "Peak" is the server
+process plus its Tesseract child, sampled every 50 ms; "after" is the server once the work finished.
+
+| Scenario | Peak | After |
+|---|---|---|
+| Idle after startup | 153 MB | — |
+| All 22 demo samples submitted at once, 3 rounds in a row | 316 / 315 / 316 MB | 229 / 232 / 234 MB |
+| Bulk upload of all 22 samples in one request | 318 MB | 236 MB |
+| 7.9 MP photo (largest accepted) | 436 MB | 230 MB |
+| 10-page scanned PDF (largest accepted) | 283 MB | 228 MB |
+| 12 MP photo / 11-page PDF | rejected at upload (`IMAGE_TOO_LARGE` / `FILE_TOO_MANY_PAGES`) | — |
+
+Before the fixes below, clicking all demo samples quickly peaked at 518 MB, and memory grew by about 35 MB per scanned
+page processed and was never released (547 MB after one 50-page scan). The fixes:
+* MuPDF's process-wide cache of decoded page images is emptied after every page render and after every job
+  (`app/core/memory.py`). This was the cause of the growth; Python and NumPy memory itself stayed flat.
+* After each job, freed memory is returned to the OS (`gc` + glibc `malloc_trim`).
+* Uploads are validated one at a time (validation fully decodes images).
+* `MALLOC_ARENA_MAX=2` and single-threaded Tesseract/OpenMP/OpenBLAS (`render.yaml`).
+* Lower limits on Render: 8 megapixels per image, 10 pages per PDF.
+
+Not measured: memory as Render's container accounting reports it (it may include more than process RSS), and speed.
+Render Free has about 0.1 CPU. A scanned page took 2–3 s locally on a full CPU, and the worst demo scan 21 s, so expect
+up to several minutes per scanned file on Render. Text PDFs take under a second locally.
+
+#### Limits of the demo
+This is for a short demo, not production: the free service sleeps after 15 minutes without traffic, and its local
+filesystem is erased when it sleeps, restarts, or redeploys. The SQLite database, uploaded invoices, and imported
+master data can therefore be lost; re-import custom data after a restart. OCR runs without model warm-up, upscaling,
+or denoising. With Tesseract, 20 of the 22 demo samples reach their expected outcome; the two that differ are scans:
+`H2_nilgiri_scanned.pdf` goes to PENDING (missing fields) instead of APPROVED, and `EC3a_sahyadri_resent_scan.jpg` to
+PENDING (low confidence) instead of REJECTED as a duplicate. The default RapidOCR profile handles both but peaks at
+about 940 MB. The Docker image itself has not been built on the development machine; the first Render build is its
+first build. Do not upload confidential invoices.
 
 ## Database
 * **SQLite (shipped, tested).** WAL mode. Every transaction that writes starts with `BEGIN IMMEDIATE`: it takes the

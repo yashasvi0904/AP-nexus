@@ -26,6 +26,13 @@ One container (API + workers + dashboard); data persists in the `apn-storage` vo
 [docs/deployment.md](docs/deployment.md) — including what to change before sharing a link. The Dockerfile was not built
 on the development machine (no Docker there); its runtime was verified on Linux / Python 3.12 instead (details there).
 
+## Deploy on Render (free demo)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/yashasvi0904/AP-nexus)
+
+Uses the root [`render.yaml`](render.yaml) Blueprint: one Docker web service, offline LLM parser, Tesseract OCR,
+password gate (`APN_DEMO_PASSWORD`, asked for at creation). Data is lost on every restart or redeploy. See the
+"Render Free demo" section of [docs/deployment.md](docs/deployment.md).
+
 ## Quick start (Windows / macOS / Linux)
 
 ```bash

@@ -14,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 from sqlalchemy import select
 
 from app.core.config import get_settings
+from app.core.memory import release_memory
 from app.db.base import utcnow
 from app.db.session import SessionLocal
 from app.models import Invoice, InvoiceDocument, ProcessingJob
@@ -35,11 +36,18 @@ def _pool() -> ThreadPoolExecutor:
         return _executor
 
 
+def _run_and_release(job_id: str) -> None:
+    try:
+        run_job(job_id)
+    finally:
+        release_memory()  # return the job's page images / OCR buffers to the OS (see app/core/memory.py)
+
+
 def submit(job_id: str) -> None:
     if get_settings().process_inline:
-        run_job(job_id)
+        _run_and_release(job_id)
     else:
-        _pool().submit(run_job, job_id)
+        _pool().submit(_run_and_release, job_id)
 
 
 def recover_jobs() -> dict[str, int]:

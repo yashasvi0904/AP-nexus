@@ -165,3 +165,36 @@ def test_job_and_document_endpoints(client, files):
     listing = client.get("/api/documents?validation_status=accepted").json()
     assert listing["total"] == 1
     assert client.get("/api/jobs/does-not-exist").status_code == 404
+
+
+def test_concurrent_validations_run_one_at_a_time(files, monkeypatch):
+    """Validation fully decodes the file (≈50 MB for a 12 MP photo). Concurrent uploads must not decode in
+    parallel on top of a running OCR job, or a 512 MB instance runs out of memory."""
+    import threading
+    import time
+
+    from app.services import ingestion
+
+    active = peak = 0
+    guard = threading.Lock()
+    real = ingestion._validate_image
+
+    def tracked(*args, **kwargs):
+        nonlocal active, peak
+        with guard:
+            active += 1
+            peak = max(peak, active)
+        time.sleep(0.05)
+        try:
+            return real(*args, **kwargs)
+        finally:
+            with guard:
+                active -= 1
+
+    monkeypatch.setattr(ingestion, "_validate_image", tracked)
+    threads = [threading.Thread(target=_validate, args=(files["png"], "inv.png")) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert peak == 1

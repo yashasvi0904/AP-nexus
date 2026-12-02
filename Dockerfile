@@ -39,9 +39,13 @@ ENV HOME=/home/apn
 WORKDIR /app/backend
 ENV APN_ENVIRONMENT=dev \
     APN_LOG_JSON=true
+# Hosts such as Render inject PORT; fall back to 8000 for docker run / compose.
+ENV PORT=8000
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4).status == 200 else 1)"
+  CMD python -c "import os,urllib.request,sys; sys.exit(0 if urllib.request.urlopen(f'http://127.0.0.1:{os.environ.get(\"PORT\",\"8000\")}/api/health', timeout=4).status == 200 else 1)"
 # One process: jobs run on an in-process worker pool and SQLite has a single writer — scale out only with
 # PostgreSQL and an external queue (see docs/deployment.md).
-CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+# --forwarded-allow-ips: trust X-Forwarded-Proto/For from the host's proxy (Render terminates HTTPS in front).
+# exec: uvicorn becomes PID 1 and receives SIGTERM for a clean shutdown on redeploy.
+CMD ["sh", "-c", "exec python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]

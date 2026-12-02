@@ -3,7 +3,11 @@ services:
     name: ap-nexus-demo
     runtime: docker
     plan: free
+    region: singapore  # closest Render region to India; cannot be changed after the service is created
+    branch: main
+    autoDeploy: true
     dockerfilePath: ./Dockerfile
+    dockerContext: .
     healthCheckPath: /api/health
     envVars:
       - key: PORT
@@ -22,8 +26,19 @@ services:
         value: tesseract
       - key: APN_WORKFLOW_ENGINE
         value: inline
+      # Memory guard rails for the 512 MB instance (measured: docs/deployment.md, "Render Free demo")
       - key: APN_MAX_IMAGE_PIXELS
-        value: "12000000"
+        value: "8000000"
+      - key: APN_MAX_PDF_PAGES
+        value: "10"
+      - key: MALLOC_ARENA_MAX
+        value: "2"
+      - key: OMP_THREAD_LIMIT
+        value: "1"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
       - key: APN_WORKER_THREADS
         value: "1"
       - key: APN_LLM_PROVIDER
