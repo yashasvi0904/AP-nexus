@@ -33,6 +33,8 @@ container runs the database migrations and seeds the synthetic master data. Star
 | `APN_DATABASE_URL` | SQLite in `/app/storage` | See "Database" below. |
 | `APN_WORKER_THREADS` | `2` | Pipeline workers per process. |
 | `APN_MAX_UPLOAD_MB`, `APN_MAX_BULK_FILES` | 15, 25 | Upload limits (per file, per bulk upload). |
+| `APN_OCR_ENGINE` | `rapidocr` | `tesseract` selects the lower-memory OCR path used by Render. |
+| `APN_MAX_IMAGE_PIXELS` | 60,000,000 | Maximum decoded image size; Render sets this to 12,000,000. |
 
 ### Exposing it to other people (e.g. a demo link)
 * `dev` + `REQUIRE_AUTH=false` means **anyone with the URL is an administrator** and can read the dev tokens.
@@ -45,14 +47,18 @@ container runs the database migrations and seeds the synthetic master data. Star
 
 ### Render Free demo
 
-The root `render.yaml` defines a password-gated, offline-only demo service. In Render, create a Blueprint from the
-repository and enter a value for `APN_DEMO_PASSWORD` when prompted. Keep the current changes in the selected Git
-branch before deploying.
+The root `render.yaml` defines a password-gated, offline-only demo service. It uses Tesseract instead of RapidOCR's
+ONNX Runtime model to reduce inference memory; the Docker image installs Tesseract. In Render, create a Blueprint
+from the repository and enter a value for `APN_DEMO_PASSWORD` when prompted. Keep the current changes in the
+selected Git branch before deploying.
 
 This is for a short demo, not production: the free service has 512 MB RAM, sleeps after 15 minutes without traffic,
 and its local filesystem is erased when it sleeps, restarts, or redeploys. The SQLite database, uploaded invoices,
-and imported master data can therefore be lost; re-import custom data after a restart. OCR runs without warm-up to
-reduce memory use, but processing scans may still exceed the free memory limit. Do not upload confidential invoices.
+and imported master data can therefore be lost; re-import custom data after a restart. OCR processes one page at a
+time without model warm-up, upscaling, or denoising, and images are limited to 12 megapixels. Tesseract accuracy in
+this deployment profile has not been measured. Docker and the Tesseract binary are unavailable on the development
+machine, so the container build and live Render memory use still need verification after deployment. Uncertain scans
+should go to review. Do not upload confidential invoices.
 
 ## Database
 * **SQLite (shipped, tested).** WAL mode. Every transaction that writes starts with `BEGIN IMMEDIATE`: it takes the

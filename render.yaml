@@ -18,6 +18,10 @@ services:
         value: "true"
       - key: APN_WARM_UP_OCR
         value: "false"
+      - key: APN_OCR_ENGINE
+        value: tesseract
+      - key: APN_MAX_IMAGE_PIXELS
+        value: "12000000"
       - key: APN_WORKER_THREADS
         value: "1"
       - key: APN_LLM_PROVIDER

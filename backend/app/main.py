@@ -26,7 +26,7 @@ async def lifespan(app: FastAPI):
         from app.workflow.runner import recover_jobs
 
         log.info("job recovery", extra={"data": recover_jobs()})
-        if settings.warm_up_ocr:
+        if settings.warm_up_ocr and settings.ocr_engine == "rapidocr":
             import threading
 
             from app.services.ocr import warm_up

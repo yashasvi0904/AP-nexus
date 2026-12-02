@@ -7,9 +7,11 @@ import pytest
 
 from app.schemas.extraction import ExtractedInvoice, FieldValue
 from app.services.completeness import evaluate
+from app.services.document_quality import PageQuality
 from app.services.extraction_service import _finalise_field, _Source, detect_boundaries, extract_document
 from app.services.invoice_parser import OfflineParser
 from app.services.pdf_extractor import native_pages
+from app.services import text_extraction
 from app.services.text_extraction import assess_document, extract_text, text_quality
 from app.services.text_layout import PageText, TextItem
 from app.utils.money import to_decimal
@@ -30,7 +32,7 @@ def _run_text(name: str):
 # ---------------------------------------------------------------- quality + recovery ladder
 def test_digital_pdf_uses_text_layer_without_ocr():
     a, r = _run_text("H1_sahyadri_SOS-1142.pdf")
-    assert not a.ocr_images
+    assert not a.ocr_pages
     assert r.verdict == "readable" and [x.method for x in r.attempts] == ["pdf_text"]
 
 
@@ -40,6 +42,84 @@ def test_scanned_pdf_is_assessed_and_read_by_ocr():
     assert q.source == "image" and abs(q.skew_deg - 1.4) < 0.3  # generator rotated the scan by 1.4°
     assert r.verdict == "readable" and r.best.method.startswith("ocr")
     assert "NFS/TN/26-27/1187" in r.best.text
+
+
+def test_assessment_rasterizes_only_one_page_at_a_time(monkeypatch):
+    import fitz
+    import numpy as np
+    import weakref
+
+    doc = fitz.open()
+    doc.new_page()
+    doc.new_page()
+    content = doc.tobytes()
+    doc.close()
+
+    live_arrays: set[int] = set()
+    peak_arrays = 0
+
+    def render(_content, _page, _dpi):
+        nonlocal peak_arrays
+        image = np.zeros((8, 8, 3), dtype=np.uint8)
+        live_arrays.add(id(image))
+        peak_arrays = max(peak_arrays, len(live_arrays))
+        weakref.finalize(image, live_arrays.discard, id(image))
+        return image
+
+    monkeypatch.setattr(text_extraction, "render_page", render)
+    monkeypatch.setattr(
+        text_extraction,
+        "assess_image_page",
+        lambda page, _image, _dpi, **_kwargs: PageQuality(page=page, source="image"),
+    )
+
+    assessment = assess_document(content, "pdf", min_blur=80, min_dpi=150)
+
+    assert assessment.ocr_pages == [(1, 200), (2, 200)]
+    assert peak_arrays == 1
+    assert not live_arrays
+
+
+def test_low_memory_ocr_profile_never_loads_rapidocr(monkeypatch):
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from app.services import ocr
+    from app.services.ocr import OcrOutput
+
+    class TesseractStub:
+        name = "tesseract"
+
+        def available(self):
+            return True
+
+        def recognize(self, _img, page=1):
+            text = (
+                "Invoice No INV-1 Date 03-12-2026 Vendor GSTIN 29AAKCS4821M1ZS "
+                "PO PO-2026-0999 Quantity 10 Rate 100 Amount 1000 GST CGST SGST Total 1180. "
+            ) * 2
+            return OcrOutput("tesseract", [TextItem(text, (0, 0, 10, 10), 0.99, page=page)], 10, 10, 1)
+
+    class RapidOcrMustNotLoad:
+        def available(self):
+            raise AssertionError("RapidOCR must not be queried in the low-memory profile")
+
+        def recognize(self, _img, page=1):
+            raise AssertionError("RapidOCR must not run in the low-memory profile")
+
+    assessment = text_extraction.DocumentAssessment(
+        "jpeg", [], [], [(1, None)], 1, b"image"
+    )
+    monkeypatch.setattr(text_extraction, "get_settings", lambda: SimpleNamespace(ocr_engine="tesseract"))
+    monkeypatch.setattr(text_extraction, "load_image", lambda _content: (np.zeros((8, 8), dtype=np.uint8), None))
+    monkeypatch.setattr(ocr, "PRIMARY", RapidOcrMustNotLoad())
+    monkeypatch.setattr(ocr, "ALTERNATE", TesseractStub())
+
+    result = extract_text(assessment, threshold=0.55, max_attempts=4)
+
+    assert result.readable
+    assert result.best.engine == "tesseract"
 
 
 def test_unreadable_scan_exhausts_ladder_and_is_not_guessed():

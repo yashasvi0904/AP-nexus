@@ -18,11 +18,10 @@ import time
 from dataclasses import dataclass, field
 from typing import Callable
 
-import numpy as np
-
+from app.core.config import get_settings
 from app.services import ocr
 from app.services.document_quality import PageQuality, assess_image_page, assess_text_page
-from app.services.image_preprocessing import deskew, enhance, to_gray
+from app.services.image_preprocessing import deskew, enhance, enhance_for_low_memory, to_gray
 from app.services.pdf_extractor import embedded_image_dpi, load_image, native_pages, render_page
 from app.services.text_layout import PageText
 
@@ -66,23 +65,24 @@ class DocumentAssessment:
     kind: str
     quality: list[PageQuality]
     native: list[PageText]                       # text-layer pages that are usable as-is
-    ocr_images: list[tuple[int, np.ndarray, float | None]]  # (page, image, effective dpi) needing OCR
+    ocr_pages: list[tuple[int, float | None]]     # (page, effective dpi) needing OCR
     page_count: int
+    content: bytes = field(repr=False)
 
     def summary(self) -> str:
-        if not self.ocr_images:
+        if not self.ocr_pages:
             return f"{self.page_count} page(s) with a usable text layer — no OCR needed"
         grades = {q.grade for q in self.quality if q.source == "image"}
         issues = sorted({i.split(" (")[0] for q in self.quality for i in q.issues})
         worst = "poor" if "poor" in grades else ("fair" if "fair" in grades else "good")
-        base = f"{len(self.ocr_images)} scanned page(s), image quality {worst}"
+        base = f"{len(self.ocr_pages)} scanned page(s), image quality {worst}"
         return base + (f": {', '.join(issues)}" if issues else "")
 
 
 def assess_document(content: bytes, kind: str, *, min_blur: float, min_dpi: int) -> DocumentAssessment:
     quality: list[PageQuality] = []
     native_ok: list[PageText] = []
-    ocr_pages: list[int] = []
+    ocr_page_numbers: list[int] = []
     if kind == "pdf":
         for p in native_pages(content):
             chars = sum(len(i.text) for i in p.items)
@@ -90,19 +90,24 @@ def assess_document(content: bytes, kind: str, *, min_blur: float, min_dpi: int)
                 quality.append(assess_text_page(p.page, chars))
                 native_ok.append(p)
             else:
-                ocr_pages.append(p.page)
-        images = []
-        for n in ocr_pages:
+                ocr_page_numbers.append(p.page)
+        ocr_pages: list[tuple[int, float | None]] = []
+        for n in ocr_page_numbers:
             src_dpi = embedded_image_dpi(content, n)
-            images.append((n, render_page(content, n, RENDER_DPI), min(src_dpi, RENDER_DPI) if src_dpi else RENDER_DPI))
-        page_count = len(native_ok) + len(ocr_pages)
+            dpi = min(src_dpi, RENDER_DPI) if src_dpi else RENDER_DPI
+            image = render_page(content, n, RENDER_DPI)
+            quality.append(assess_image_page(n, image, dpi, min_blur=min_blur, min_dpi=min_dpi))
+            ocr_pages.append((n, dpi))
+            del image
+        page_count = len(native_ok) + len(ocr_page_numbers)
     else:
-        img, dpi = load_image(content)
-        images = [(1, img, dpi)]
+        image, dpi = load_image(content)
+        quality.append(assess_image_page(1, image, dpi, min_blur=min_blur, min_dpi=min_dpi))
+        ocr_pages = [(1, dpi)]
         page_count = 1
-    quality += [assess_image_page(n, img, dpi, min_blur=min_blur, min_dpi=min_dpi) for n, img, dpi in images]
+        del image
     quality.sort(key=lambda q: q.page)
-    return DocumentAssessment(kind, quality, native_ok, images, page_count)
+    return DocumentAssessment(kind, quality, native_ok, ocr_pages, page_count, content)
 
 
 @dataclass
@@ -137,14 +142,19 @@ class TextExtractionResult:
     notes: list[str] = field(default_factory=list)
 
 
-def _ocr_pages(images, transform, engine) -> tuple[list[PageText], list[str], int]:
+def _ocr_pages(assessment: DocumentAssessment, transform, engine) -> tuple[list[PageText], list[str], int]:
     pages, steps, regions = [], [], 0
-    for page_no, img, dpi in images:
+    for page_no, dpi in assessment.ocr_pages:
+        if assessment.kind == "pdf":
+            img = render_page(assessment.content, page_no, RENDER_DPI)
+        else:
+            img, dpi = load_image(assessment.content)
         prepared, applied = transform(img, dpi)
         out = engine.recognize(prepared, page=page_no)
         regions += out.detected_regions
         steps = applied
         pages.append(PageText(page=page_no, items=out.items, width=out.width, height=out.height, source="ocr"))
+        del img, prepared, out
     return pages, steps, regions
 
 
@@ -165,17 +175,19 @@ def extract_text(assessment: DocumentAssessment, *, threshold: float, max_attemp
         score, comp = text_quality(native)
         a = record(Attempt(1, "pdf_text", "pymupdf", [], native, score, comp, sum(len(p.items) for p in native),
                            int((time.perf_counter() - t0) * 1000)))
-        if not assessment.ocr_images:
+        if not assessment.ocr_pages:
             if score >= threshold:
                 return TextExtractionResult(attempts, a, True, "readable", threshold)
             notes.append("Text layer present but its quality is low (possible broken font encoding).")
 
-    images = assessment.ocr_images
-    if not images:
+    if not assessment.ocr_pages:
         best = attempts[0] if attempts else None
         verdict = "readable" if best and best.score >= threshold else "unreadable"
         return TextExtractionResult(attempts, best, verdict == "readable", verdict, threshold, notes)
-    if not ocr.PRIMARY.available():
+    settings = get_settings()
+    low_memory = settings.ocr_engine == "tesseract"
+    engines = (ocr.ALTERNATE,) if low_memory else (ocr.PRIMARY, ocr.ALTERNATE)
+    if not any(engine.available() for engine in engines):
         notes.append("No OCR engine installed — scanned pages cannot be read.")
         return TextExtractionResult(attempts, None, False, "unreadable", threshold, notes)
 
@@ -185,12 +197,19 @@ def extract_text(assessment: DocumentAssessment, *, threshold: float, max_attemp
         gray, angle = deskew(to_gray(img))
         return gray, ["grayscale"] + ([f"deskew({-angle:+.1f}°)"] if angle else [])
 
-    ladder: list[tuple[str, Callable, object]] = [
-        ("ocr_raw", straighten, ocr.PRIMARY),
-        ("ocr_enhanced", lambda img, dpi: enhance(img, dpi), ocr.PRIMARY),
-        ("ocr_binarized", lambda img, dpi: enhance(img, dpi, binarize_output=True), ocr.PRIMARY),
-        ("ocr_alt_engine", lambda img, dpi: enhance(img, dpi), ocr.ALTERNATE),
-    ]
+    if low_memory:
+        ladder: list[tuple[str, Callable, object]] = [
+            ("ocr_raw", straighten, ocr.ALTERNATE),
+            ("ocr_enhanced", lambda img, _dpi: enhance_for_low_memory(img), ocr.ALTERNATE),
+            ("ocr_binarized", lambda img, _dpi: enhance_for_low_memory(img, binarize_output=True), ocr.ALTERNATE),
+        ]
+    else:
+        ladder = [
+            ("ocr_raw", straighten, ocr.PRIMARY),
+            ("ocr_enhanced", lambda img, dpi: enhance(img, dpi), ocr.PRIMARY),
+            ("ocr_binarized", lambda img, dpi: enhance(img, dpi, binarize_output=True), ocr.PRIMARY),
+            ("ocr_alt_engine", lambda img, dpi: enhance(img, dpi), ocr.ALTERNATE),
+        ]
     for method, transform, engine in ladder:
         if len(attempts) >= max_attempts:
             notes.append(f"Stopped after {max_attempts} attempts (configured limit).")
@@ -200,7 +219,7 @@ def extract_text(assessment: DocumentAssessment, *, threshold: float, max_attemp
             continue
         t0 = time.perf_counter()
         try:
-            pages, steps, regions = _ocr_pages(images, transform, engine)
+            pages, steps, regions = _ocr_pages(assessment, transform, engine)
             all_pages = sorted(native + pages, key=lambda p: p.page)
             score, comp = text_quality(all_pages)
             a = record(Attempt(len(attempts) + 1, method, engine.name, steps, all_pages, score, comp, regions,

@@ -58,6 +58,11 @@ def test_oversized_file_rejected(files):
     assert r.code == "FILE_TOO_LARGE"
 
 
+def test_image_pixel_limit_can_be_configured(files):
+    r = validate_file("large.png", files["png"], max_bytes=15 * MB, max_pages=50, max_image_pixels=1)
+    assert r.code == "IMAGE_TOO_LARGE"
+
+
 def test_too_many_pages_rejected():
     from tests.conftest import make_text_pdf
     r = validate_file("big.pdf", make_text_pdf(pages=3), max_bytes=15 * MB, max_pages=2)

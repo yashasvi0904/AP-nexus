@@ -118,12 +118,12 @@ def _validate_pdf(content: bytes, max_pages: int) -> FileValidation:
         doc.close()
 
 
-def _validate_image(content: bytes, kind: str) -> FileValidation:
+def _validate_image(content: bytes, kind: str, max_image_pixels: int) -> FileValidation:
     label = "PNG image" if kind == "png" else "JPEG image"
     try:
         with Image.open(io.BytesIO(content)) as probe:
             width, height = probe.size
-            if width * height > MAX_IMAGE_PIXELS:
+            if width * height > max_image_pixels:
                 return _reject("IMAGE_TOO_LARGE", kind, {"width": width, "height": height}, pixels=width * height)
             probe.verify()  # structural check (checksums/chunks)
         with Image.open(io.BytesIO(content)) as img:
@@ -142,7 +142,8 @@ def _validate_image(content: bytes, kind: str) -> FileValidation:
     return FileValidation(accepted=True, detected_type=kind, page_count=1, has_text_layer=False, details=details)
 
 
-def validate_file(filename: str, content: bytes, *, max_bytes: int, max_pages: int) -> FileValidation:
+def validate_file(filename: str, content: bytes, *, max_bytes: int, max_pages: int,
+                  max_image_pixels: int = MAX_IMAGE_PIXELS) -> FileValidation:
     """Pure function: is this file a processable invoice document? No I/O, no DB."""
     size = len(content)
     if size == 0:
@@ -153,7 +154,7 @@ def validate_file(filename: str, content: bytes, *, max_bytes: int, max_pages: i
     if kind not in SUPPORTED_KINDS:
         return _reject("FILE_UNSUPPORTED_TYPE", kind, {"extension": extension_of(filename)}, kind=KIND_LABELS.get(kind, kind))
 
-    result = _validate_pdf(content, max_pages) if kind == "pdf" else _validate_image(content, kind)
+    result = _validate_pdf(content, max_pages) if kind == "pdf" else _validate_image(content, kind, max_image_pixels)
 
     ext = extension_of(filename)
     declared = ALLOWED_EXTENSIONS.get(ext)
@@ -192,7 +193,8 @@ def ingest_upload(
     """Validate, store and register one uploaded file. Commits its own transaction."""
     original_name = (filename or "upload")[:255]
     sha = hashlib.sha256(content).hexdigest()
-    validation = validate_file(original_name, content, max_bytes=settings.max_upload_bytes, max_pages=settings.max_pdf_pages)
+    validation = validate_file(original_name, content, max_bytes=settings.max_upload_bytes, max_pages=settings.max_pdf_pages,
+                               max_image_pixels=settings.max_image_pixels)
 
     document = InvoiceDocument(
         original_filename=original_name,

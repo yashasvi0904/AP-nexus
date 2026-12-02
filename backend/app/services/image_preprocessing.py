@@ -110,3 +110,17 @@ def enhance(img: np.ndarray, dpi: float | None, *, binarize_output: bool = False
         gray = binarize(gray)
         steps.append("adaptive-threshold")
     return gray, steps
+
+
+def enhance_for_low_memory(img: np.ndarray, *, binarize_output: bool = False) -> tuple[np.ndarray, list[str]]:
+    """Apply contrast and optional thresholding without costly denoising or upscaling."""
+    steps = ["grayscale"]
+    gray, angle = deskew(to_gray(img))
+    if angle:
+        steps.append(f"deskew({-angle:+.1f}°)")
+    gray = clahe(gray)
+    steps.append("contrast(CLAHE)")
+    if binarize_output:
+        gray = binarize(gray)
+        steps.append("adaptive-threshold")
+    return gray, steps

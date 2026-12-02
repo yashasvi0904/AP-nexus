@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -36,11 +37,13 @@ class Settings(BaseSettings):
     max_upload_mb: int = 15
     max_pdf_pages: int = 50
     max_bulk_files: int = 25
+    max_image_pixels: int = 60_000_000
 
     # Processing
     worker_threads: int = 2
     process_inline: bool = False  # tests: run the pipeline synchronously inside the request
     warm_up_ocr: bool = True
+    ocr_engine: Literal["rapidocr", "tesseract"] = "rapidocr"
 
     # LLM (optional — the pipeline runs fully offline without a key)
     # Primary provider; on error/timeout the client falls back through llm_fallbacks, then offline.
